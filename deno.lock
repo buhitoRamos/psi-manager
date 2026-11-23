@@ -1,0 +1,29 @@
+{
+  "version": "5",
+  "redirects": {
+    "https://esm.sh/@supabase/supabase-js@2": "https://esm.sh/@supabase/supabase-js@2.119.0"
+  },
+  "remote": {
+    "https://esm.sh/@supabase/supabase-js@2.119.0": "5b053344a262b305cfd47fdd75b3d244e47983d70fd7f7e68dc4dbbb98bc90bc"
+  },
+  "workspace": {
+    "packageJson": {
+      "dependencies": [
+        "npm:@supabase/supabase-js@^2.35.0",
+        "npm:@testing-library/jest-dom@^5.16.4",
+        "npm:@testing-library/react@^13.4.0",
+        "npm:@testing-library/user-event@^13.5.0",
+        "npm:ajv-keywords@^5.1.0",
+        "npm:ajv@^8.12.0",
+        "npm:react-dom@^18.2.0",
+        "npm:react-hot-toast@^2.6.0",
+        "npm:react-quill@2",
+        "npm:react-router-dom@^6.8.0",
+        "npm:react-scripts@5.0.1",
+        "npm:react@^18.2.0",
+        "npm:vercel@^65.12.1",
+        "npm:web-vitals@^2.1.4"
+      ]
+    }
+  }
+}

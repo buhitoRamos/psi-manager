@@ -842,15 +842,6 @@ function Appointments() {
             </select>
             <span className="select-arrow">▼</span>
           </div>
-          {selectedPatient && (
-            <button
-              className="appointments-clear-patient-btn"
-              onClick={() => setSelectedPatient(null)}
-              title="Ver todos los turnos"
-            >
-              🔄 Ver todos
-            </button>
-          )}
           <button
             className="appointments-add-btn-modern"
             onClick={() => {
