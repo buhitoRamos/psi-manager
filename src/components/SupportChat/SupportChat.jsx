@@ -13,6 +13,9 @@ const SUPABASE_ANON_KEY =
 const WELCOME =
   '¡Hola! 🦉 Soy Buhobot Soporte. ¿En qué te puedo ayudar con la app?';
 
+const SUSPENDED_NOTICE =
+  '⚠️ *Tu cuenta está suspendida por falta de pago.*\n\nPara reactivarla:\n1️⃣ Transferí el importe de tu plan al alias *martin.g.lopez*\n2️⃣ Adjuntá el comprobante acá mismo con el botón 📎\n\nEn cuanto lo verifique el administrador te reactivamos la cuenta. ¡Gracias! 🦉';
+
 function SupportChat({ appId, userEmail }) {
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState(() => {
@@ -38,6 +41,38 @@ function SupportChat({ appId, userEmail }) {
     window.addEventListener('psi-support-chat:open', openSupportChat);
     return () => window.removeEventListener('psi-support-chat:open', openSupportChat);
   }, []);
+
+  // Cuenta suspendida: abrir el chat solo y mostrar el aviso fijo de pago
+  useEffect(() => {
+    let cancelled = false;
+    const check = async () => {
+      try {
+        const email = userEmail || localStorage.getItem('user_email');
+        if (!email) return;
+        const res = await fetch(EDGE_FUNCTION_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+          },
+          body: JSON.stringify({ app: appId, action: 'account_status', user_email: email }),
+        });
+        const data = await res.json();
+        if (!cancelled && data && data.suspended) {
+          setOpen(true);
+          setMessages((current) => {
+            if (current.some((m) => m.suspendedNotice)) return current;
+            return [...current, { role: 'assistant', content: SUSPENDED_NOTICE, suspendedNotice: true }];
+          });
+        }
+      } catch {
+        /* sin conexión: no bloquear el chat */
+      }
+    };
+    check();
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [appId, userEmail]);
 
   useEffect(() => {
     try {

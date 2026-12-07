@@ -909,6 +909,44 @@ Deno.serve(async (req) => {
     });
   }
 
+  if (body.action === "account_status") {
+    if (!sessionEmail) {
+      return new Response(JSON.stringify({ suspended: false }), {
+        status: 200,
+        headers: JSON_HEADERS,
+      });
+    }
+    try {
+      const db = createClient(app.supabaseUrl, app.serviceRoleKey);
+      const { data: udata } = await db
+        .from("users")
+        .select("id")
+        .eq("user", sessionEmail)
+        .limit(1);
+      if (!udata || udata.length === 0 || udata[0].id == null) {
+        return new Response(JSON.stringify({ suspended: false }), {
+          status: 200,
+          headers: JSON_HEADERS,
+        });
+      }
+      const { data: st } = await db
+        .from("auth_status")
+        .select("status")
+        .eq("user_id", udata[0].id)
+        .limit(1);
+      const suspended = !!(st && st.length > 0 && st[0].status === false);
+      return new Response(JSON.stringify({ suspended }), {
+        status: 200,
+        headers: JSON_HEADERS,
+      });
+    } catch (_) {
+      return new Response(JSON.stringify({ suspended: false }), {
+        status: 200,
+        headers: JSON_HEADERS,
+      });
+    }
+  }
+
   if (body.action === "membership_status") {
     if (!sessionEmail) {
       return new Response(
@@ -954,6 +992,7 @@ Deno.serve(async (req) => {
 
   // Contexto del usuario logueado
   let userCtx = "El cliente NO está logueado (posible nuevo cliente).";
+  let accountSuspended = false;
   if (app.standalone) {
     userCtx = sessionEmail
       ? `El cliente escribió desde el chat de BuhoFinder${sessionEmail ? ` (email: ${sessionEmail})` : ""}. BuhoFinder no tiene cuentas: el soporte es por ID de dispositivo.`
@@ -962,14 +1001,32 @@ Deno.serve(async (req) => {
     const db = createClient(app.supabaseUrl, app.serviceRoleKey);
     const { data } = await db
       .from("users")
-      .select("first_name, last_name, role, phone")
+      .select("id, first_name, last_name, role, phone")
       .eq("user", sessionEmail)
       .limit(1);
     if (data && data.length > 0) {
       const u = data[0];
+      let authNote = "";
+      // Estado de cuota: auth_status.status=false => cuenta sin cuota paga
+      let suspended = false;
+      try {
+        const uid = (data[0] as unknown as { id?: number }).id;
+        if (uid != null) {
+          const st2 = await db
+            .from("auth_status")
+            .select("status")
+            .eq("user_id", uid)
+            .limit(1);
+          suspended = !!(st2.data && st2.data.length > 0 && st2.data[0].status === false);
+        }
+      } catch (_) {}
+      if (suspended) {
+        accountSuspended = true;
+        authNote = "\n⚠️ ESTADO DE CUENTA: SIN CUOTA PAGA (suspendida).\nIMPORTANTE: Lo PRIMERO que tenés que hacer es avisarle al cliente que su cuenta está suspendida por falta de pago. Decile que transfiera el importe de su plan al alias martin.g.lopez y que adjunte acá mismo (botón 📎) el comprobante para que el administrador la reactive. Mencioná el alias y el botón 📎 SIEMPRE en tu primera respuesta.";
+      }
       userCtx = `El cliente está logueado: ${u.first_name ?? ""} ${u.last_name ?? ""}, email ${sessionEmail}, plan ${
         u.role === "google" ? "Pro" : "Básica"
-      }, teléfono ${u.phone || "no registrado"}.`;
+      }, teléfono ${u.phone || "no registrado"}.${authNote}`;
     } else {
       userCtx = `El cliente dice estar logueado como ${sessionEmail} pero no se encontró la cuenta.`;
     }
@@ -1011,8 +1068,11 @@ Deno.serve(async (req) => {
     }
 
     return new Response(JSON.stringify({
-      reply: final.content ?? "",
+      reply: accountSuspended
+        ? "⚠️ *Tu cuenta está suspendida por falta de pago.*\n\nPara reactivarla:\n1️⃣ Transferí el importe de tu plan al alias *martin.g.lopez*\n2️⃣ Adjuntá el comprobante acá con el botón 📎\n\nEn cuanto lo verifique el administrador te reactivamos la cuenta. ¡Gracias! 🦉\n\n---\n\n" + (final.content ?? "")
+        : final.content ?? "",
       model: MODEL,
+      suspended: accountSuspended,
     }), {
       status: 200,
       headers: JSON_HEADERS,
