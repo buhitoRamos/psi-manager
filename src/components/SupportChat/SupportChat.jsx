@@ -131,9 +131,9 @@ function SupportChat({ appId, userEmail }) {
     event.target.value = '';
     if (!file || loading) return;
 
-    const email = userEmail || localStorage.getItem('user_email');
+    const email = (userEmail || localStorage.getItem('user_email') || '').trim();
     if (!email) {
-      setError('Iniciá sesión para enviar un comprobante de pago.');
+      setError('No pudimos identificar tu cuenta. Cerrá sesión, volvé a entrar con tu email y probá otra vez.');
       return;
     }
 
@@ -209,8 +209,14 @@ function SupportChat({ appId, userEmail }) {
             <button
               className="support-chat-attach"
               type="button"
-              onClick={() => fileInputRef.current?.click()}
-              disabled={loading || !(userEmail || localStorage.getItem('user_email'))}
+              onClick={() => {
+                const email = (userEmail || localStorage.getItem('user_email') || '').trim();
+                if (!email) {
+                  setError('No pudimos identificar tu cuenta. Cerrá sesión, volvé a entrar con tu email y probá otra vez.');
+                  return;
+                }
+                fileInputRef.current?.click();
+              }}
               title="Adjuntar comprobante PDF, JPG o PNG"
               aria-label="Adjuntar comprobante"
             >
