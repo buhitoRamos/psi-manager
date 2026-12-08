@@ -42,6 +42,44 @@ function SupportChat({ appId, userEmail }) {
     return () => window.removeEventListener('psi-support-chat:open', openSupportChat);
   }, []);
 
+  // Respuestas del admin (Martín responde por Telegram → llegan acá)
+  useEffect(() => {
+    let cancelled = false;
+    const poll = async () => {
+      if (!open) return;
+      try {
+        const email = (userEmail || localStorage.getItem('user_email') || '').trim().toLowerCase();
+        if (!email) return;
+        const res = await fetch(EDGE_FUNCTION_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+          },
+          body: JSON.stringify({ app: appId, action: 'poll_admin', user_email: email }),
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (cancelled || !Array.isArray(data.messages) || data.messages.length === 0) return;
+        setMessages((current) => {
+          const next = [...current];
+          for (const m of data.messages) {
+            const text = `👤 ${m.message}`;
+            if (next.some((x) => x.adminReply === m.id)) continue;
+            next.push({ role: 'assistant', content: text, adminReply: m.id });
+          }
+          return next;
+        });
+      } catch {
+        /* polling silencioso */
+      }
+    };
+    poll();
+    const timer = setInterval(poll, 15000);
+    return () => { cancelled = true; clearInterval(timer); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [appId, userEmail, open]);
+
   // Cuenta suspendida: abrir el chat solo y mostrar el aviso fijo de pago
   useEffect(() => {
     let cancelled = false;

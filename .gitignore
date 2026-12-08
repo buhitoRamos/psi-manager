@@ -17,3 +17,4 @@ coverage/
 
 # VS Code MCP config
 .vscode/mcp.json
+.vercel
