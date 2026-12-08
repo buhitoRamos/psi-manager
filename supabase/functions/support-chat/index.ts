@@ -349,17 +349,9 @@ async function forwardPaymentReceipt(
     );
   }
   const user = users?.[0];
-  if (!user) {
-    return new Response(
-      JSON.stringify({
-        error: "No se encontró la cuenta para asociar el comprobante.",
-      }),
-      {
-        status: 404,
-        headers: JSON_HEADERS,
-      },
-    );
-  }
+  const clientLabel = user
+    ? `${user.first_name ?? ""} ${user.last_name ?? ""}`.trim()
+    : "";
 
   const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 100) ||
     "comprobante";
@@ -368,11 +360,11 @@ async function forwardPaymentReceipt(
   form.set("document", file, safeName);
   form.set(
     "caption",
-    `💳 COMPROBANTE DE PAGO\nApp: ${app.name}\nCliente: ${user.first_name ?? ""} ${
-      user.last_name ?? ""
+    `💳 COMPROBANTE DE PAGO\nApp: ${app.name}${
+      clientLabel ? `\nCliente: ${clientLabel}` : ""
     }\nEmail: ${email}\nTeléfono: ${
-      user.phone ?? "No registrado"
-    }\n\nPendiente de revisión; no confirmar automáticamente.`,
+      user?.phone ?? "No registrado"
+    }${user ? "" : "\n\n⚠️ No se encontró una cuenta asociada a este email; verificar manualmente."}\n\nPendiente de revisión; no confirmar automáticamente.`,
   );
 
   try {
@@ -850,10 +842,7 @@ Deno.serve(async (req) => {
         },
       );
     }
-    if (
-      !email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) ||
-      !(file instanceof File)
-    ) {
+    if (!(file instanceof File)) {
       return new Response(
         JSON.stringify({
           error: "Faltan datos válidos para enviar el comprobante.",

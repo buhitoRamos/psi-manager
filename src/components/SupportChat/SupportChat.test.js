@@ -27,4 +27,18 @@ describe('SupportChat payment receipts', () => {
     expect(await screen.findByText(/el pago todavía no está confirmado/i)).toBeInTheDocument();
     expect(uploadPaymentReceipt).toHaveBeenCalledWith(userEmail, file);
   });
+
+  it('sends the receipt even when the session has a non-email username', async () => {
+    // Username (not an email) in session — the original bug source.
+    const file = new File(['receipt'], 'receipt.png', { type: 'image/png' });
+    const { container } = render(<SupportChat appId="psi-manager" userEmail="buho" />);
+
+    fireEvent.click(screen.getByTitle('Soporte Técnico'));
+    fireEvent.change(container.querySelector('input[type="file"]'), {
+      target: { files: [file] },
+    });
+
+    expect(await screen.findByText(/el pago todavía no está confirmado/i)).toBeInTheDocument();
+    expect(uploadPaymentReceipt).toHaveBeenCalledWith('buho', file);
+  });
 });

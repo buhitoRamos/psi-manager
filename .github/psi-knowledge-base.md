@@ -196,6 +196,15 @@ const { data, error } = await supabase
 - **Patrones usados**: Comunicación desacoplada entre el login y el widget global mediante un evento de ventana; limpieza del listener al desmontar.
 - **Decisiones**: Se reutiliza el chatbot global para mantener una única conversación y no duplicar el widget dentro del login.
 
+### 2026-12-07 - Envío de comprobante simplificado (siempre llega a Telegram)
+- **Descripción**: Muchos usuarios inician sesión con un nombre de usuario que no es un email (ej. `buho`, `bb`). Ese valor se guardaba en `localStorage['user_email']` y, al adjuntar un comprobante, la edge function rechazaba el envío con “Faltan datos válidos para enviar el comprobante”. Se eliminó la validación de email: ahora al adjuntar un documento el comprobante **siempre** se reenvía a Telegram.
+- **Archivos**:
+  - `supabase/functions/support-chat/index.ts` — se quitó la validación de email en el handler multipart (`payment_receipt`); `forwardPaymentReceipt` ya no devuelve 404 si el email no está asociado a una cuenta, envía igual el comprobante a Telegram (con email/teléfono si los encuentra, y aviso de verificación manual si no)
+  - `src/components/SupportChat/SupportChat.jsx` — `sendReceipt` adjunta y envía sin exigir email válido
+  - `src/components/SupportChat/SupportChat.test.js` — test que cubre el caso de username sin email
+- **Patrones usados**: Edge function resiliente (no bloquea el envío ante email inválido o cuenta no encontrada).
+- **Decisiones**: Se priorizó que el comprobante llegue siempre al administrador por Telegram, sin fricción para el cliente. El email es opcional y se toma de la sesión.
+
 ---
 
 ## 🤔 Decisiones Técnicas
@@ -244,5 +253,5 @@ const { data, error } = await supabase
 
 ---
 
-*Última actualización: 2026-11-07*
+*Última actualización: 2026-12-07*
 *Mantenido por: PSI Expert Agent*
