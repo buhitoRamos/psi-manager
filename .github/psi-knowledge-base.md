@@ -150,7 +150,7 @@ const { data, error } = await supabase
 
 ### Menu (`src/components/Menu/`)
 - **Propósito**: Navegación lateral
-- **Features**: Logout, cambio de sección, settings
+- **Features**: Logout, cambio de sección, settings, acceso a donaciones voluntarias vía Ko-fi
 - **Creado**: Inicio del proyecto
 
 ### GoogleCalendarSettings (`src/components/GoogleCalendarSettings/`)
@@ -204,6 +204,14 @@ const { data, error } = await supabase
   - `src/components/SupportChat/SupportChat.test.js` — test que cubre el caso de username sin email
 - **Patrones usados**: Edge function resiliente (no bloquea el envío ante email inválido o cuenta no encontrada).
 - **Decisiones**: Se priorizó que el comprobante llegue siempre al administrador por Telegram, sin fricción para el cliente. El email es opcional y se toma de la sesión.
+
+### 2026-12-29 - Acceso a donaciones desde el menú
+- **Descripción**: El menú hamburguesa incluye “Apoyar la app”. Al seleccionarlo, muestra un diálogo que explica que las donaciones son voluntarias y permite abrir la página de PSI Manager en Ko-fi.
+- **Archivos**:
+  - `src/components/Menu/Menu.js` — acción de apoyo y diálogo de confirmación reutilizable
+  - `src/tests/Menu.test.js` — cobertura del diálogo y apertura segura del enlace Ko-fi
+- **Patrones usados**: `ConfirmModal` existente y apertura en pestaña nueva con `noopener,noreferrer`.
+- **Decisiones**: Se mantiene explícito que donar no es requisito para registrarse ni usar la aplicación.
 
 ---
 

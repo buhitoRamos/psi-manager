@@ -1,6 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
 import './SupportChat.css';
-import { uploadPaymentReceipt } from '../../lib/membershipPayments';
 
 const EDGE_FUNCTION_URL =
   process.env.REACT_APP_SUPPORT_CHAT_URL ||
@@ -13,8 +12,8 @@ const SUPABASE_ANON_KEY =
 const WELCOME =
   '¡Hola! 🦉 Soy Buhobot Soporte. ¿En qué te puedo ayudar con la app?';
 
-const SUSPENDED_NOTICE =
-  '⚠️ *Tu cuenta está suspendida por falta de pago.*\n\nPara reactivarla:\n1️⃣ Transferí el importe de tu plan al alias *martin.g.lopez*\n2️⃣ Adjuntá el comprobante acá mismo con el botón 📎\n\nEn cuanto lo verifique el administrador te reactivamos la cuenta. ¡Gracias! 🦉';
+const DISABLED_ACCOUNT_NOTICE =
+  '⚠️ Tu cuenta de Psi Manager está desactivada. El equipo revisará el acceso. Psi Manager es gratuita y no requiere pagos ni comprobantes.';
 
 function SupportChat({ appId, userEmail }) {
   const [open, setOpen] = useState(false);
@@ -30,7 +29,6 @@ function SupportChat({ appId, userEmail }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const bottomRef = useRef(null);
-  const fileInputRef = useRef(null);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -80,7 +78,7 @@ function SupportChat({ appId, userEmail }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [appId, userEmail, open]);
 
-  // Cuenta suspendida: abrir el chat solo y mostrar el aviso fijo de pago
+  // Cuenta desactivada: abrir el chat y escalar la revisión del acceso.
   useEffect(() => {
     let cancelled = false;
     const check = async () => {
@@ -99,8 +97,8 @@ function SupportChat({ appId, userEmail }) {
         if (!cancelled && data && data.suspended) {
           setOpen(true);
           setMessages((current) => {
-            if (current.some((m) => m.suspendedNotice)) return current;
-            return [...current, { role: 'assistant', content: SUSPENDED_NOTICE, suspendedNotice: true }];
+            if (current.some((m) => m.disabledNotice)) return current;
+            return [...current, { role: 'assistant', content: DISABLED_ACCOUNT_NOTICE, disabledNotice: true }];
           });
         }
       } catch {
@@ -164,34 +162,6 @@ function SupportChat({ appId, userEmail }) {
     setError(null);
   };
 
-  const sendReceipt = async (event) => {
-    const file = event.target.files?.[0];
-    event.target.value = '';
-    if (!file || loading) return;
-
-    const email = (userEmail || localStorage.getItem('user_email') || '').trim();
-
-    setLoading(true);
-    setError(null);
-    try {
-      await uploadPaymentReceipt(email, file);
-      setMessages((current) => [
-        ...current,
-        { role: 'user', content: `📎 Comprobante adjunto: ${file.name}` },
-        {
-          role: 'assistant',
-          content:
-            'Recibí el comprobante y se lo envié al administrador para que lo revise. El pago todavía no está confirmado.',
-        },
-      ]);
-    } catch (err) {
-      setError(err.message || 'No se pudo enviar el comprobante. Probá de nuevo.');
-      console.error('[SupportChat receipt]', err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   return (
     <div className="support-chat-widget">
       {open && (
@@ -232,23 +202,6 @@ function SupportChat({ appId, userEmail }) {
           </div>
           {error && <div className="support-chat-error">{error}</div>}
           <form className="support-chat-input-row" onSubmit={send}>
-            <input
-              ref={fileInputRef}
-              className="support-chat-file-input"
-              type="file"
-              accept="application/pdf,image/jpeg,image/png"
-              onChange={sendReceipt}
-              aria-label="Adjuntar comprobante"
-            />
-            <button
-              className="support-chat-attach"
-              type="button"
-              onClick={() => fileInputRef.current?.click()}
-              title="Adjuntar comprobante PDF, JPG o PNG"
-              aria-label="Adjuntar comprobante"
-            >
-              📎
-            </button>
             <input
               className="support-chat-input"
               value={input}

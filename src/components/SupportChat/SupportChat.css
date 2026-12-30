@@ -166,26 +166,6 @@
   background: #fff;
 }
 
-.support-chat-file-input {
-  display: none;
-}
-
-.support-chat-attach {
-  flex: 0 0 38px;
-  width: 38px;
-  height: 38px;
-  border: 1px solid #d1d5db;
-  border-radius: 8px;
-  background: #fff;
-  cursor: pointer;
-  font-size: 18px;
-}
-
-.support-chat-attach:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-
 .support-chat-input {
   flex: 1;
   border: 1px solid #d1d5db;

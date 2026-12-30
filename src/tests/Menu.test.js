@@ -79,6 +79,33 @@ describe('Menu', () => {
     expect(defaultProps.onLogout).toHaveBeenCalledTimes(1);
   });
 
+  test('opens and closes the donation modal from the menu', () => {
+    render(<Menu {...defaultProps} />);
+    fireEvent.click(screen.getByRole('button', { name: /menu/i }));
+    fireEvent.click(screen.getByRole('button', { name: /apoyar la app/i }));
+
+    expect(screen.getByRole('heading', { name: /apoyá psi manager/i })).toBeInTheDocument();
+    expect(screen.getByText(/las donaciones son voluntarias/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByText('Cerrar', { selector: 'button' }));
+    expect(screen.queryByRole('heading', { name: /apoyá psi manager/i })).not.toBeInTheDocument();
+  });
+
+  test('opens the PSI Manager Ko-fi page from the donation modal', () => {
+    const openSpy = jest.spyOn(window, 'open').mockImplementation(() => null);
+    render(<Menu {...defaultProps} />);
+    fireEvent.click(screen.getByRole('button', { name: /menu/i }));
+    fireEvent.click(screen.getByRole('button', { name: /apoyar la app/i }));
+    fireEvent.click(screen.getByRole('button', { name: /donar en ko-fi/i }));
+
+    expect(openSpy).toHaveBeenCalledWith(
+      'https://ko-fi.com/E8X32DB611',
+      '_blank',
+      'noopener,noreferrer',
+    );
+    openSpy.mockRestore();
+  });
+
   test('closes menu after clicking a menu item', () => {
     render(<Menu {...defaultProps} />);
     fireEvent.click(screen.getByRole('button', { name: /menu/i }));

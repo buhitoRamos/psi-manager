@@ -1,8 +1,12 @@
 import React, { useState } from 'react';
+import ConfirmModal from '../ConfirmModal/ConfirmModal';
 import './Menu.css';
+
+const DONATION_URL = 'https://ko-fi.com/E8X32DB611';
 
 function Menu({ onLogout, onNavigateToTurnos, onNavigateToPatients, onNavigateToPayments, onOpenGoogleCalendarSettings, onNavigateToReports, onNavigateToEarnings, onChangePassword }) {
   const [isOpen, setIsOpen] = useState(false);
+  const [isDonationModalOpen, setIsDonationModalOpen] = useState(false);
   
   console.log('Menu component rendered'); // Debug log
 
@@ -60,6 +64,16 @@ function Menu({ onLogout, onNavigateToTurnos, onNavigateToPatients, onNavigateTo
     }
   };
 
+  const handleDonation = () => {
+    setIsOpen(false);
+    setIsDonationModalOpen(true);
+  };
+
+  const handleConfirmDonation = () => {
+    window.open(DONATION_URL, '_blank', 'noopener,noreferrer');
+    setIsDonationModalOpen(false);
+  };
+
   return (
     <div className="menu-container">
       {/* Botón hamburguesa */}
@@ -110,12 +124,26 @@ function Menu({ onLogout, onNavigateToTurnos, onNavigateToPatients, onNavigateTo
             <span className="menu-icon">🔑</span>
             Cambiar Clave
           </button>
+          <button className="menu-item" onClick={handleDonation}>
+            <span className="menu-icon">💛</span>
+            Apoyar la app
+          </button>
           <button className="menu-item logout" onClick={handleLogout}>
             <span className="menu-icon">🚪</span>
             Cerrar Sesión
           </button>
         </nav>
       </div>
+      <ConfirmModal
+        isOpen={isDonationModalOpen}
+        onClose={() => setIsDonationModalOpen(false)}
+        onConfirm={handleConfirmDonation}
+        title="Apoyá PSI Manager"
+        message="Las donaciones son voluntarias y ayudan a mantener y mejorar PSI Manager. No son necesarias para registrarte ni usar la app."
+        confirmText="Donar en Ko-fi"
+        cancelText="Cerrar"
+        type="info"
+      />
     </div>
   );
 }

@@ -1,44 +1,22 @@
 import React from 'react';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import SupportChat from './SupportChat';
-import { uploadPaymentReceipt } from '../../lib/membershipPayments';
 
-jest.mock('../../lib/membershipPayments', () => ({
-  uploadPaymentReceipt: jest.fn(),
-}));
-
-describe('SupportChat payment receipts', () => {
+describe('SupportChat free access', () => {
   beforeEach(() => {
     localStorage.clear();
     window.HTMLElement.prototype.scrollIntoView = jest.fn();
-    uploadPaymentReceipt.mockResolvedValue({ ok: true });
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ suspended: true }),
+    });
   });
 
-  it('sends an attached receipt for the signed-in user without confirming payment', async () => {
-    const userEmail = 'client@example.test';
-    const file = new File(['receipt'], 'receipt.pdf', { type: 'application/pdf' });
-    const { container } = render(<SupportChat appId="psi-manager" userEmail={userEmail} />);
+  it('shows a neutral access message for disabled accounts without payment or receipt prompts', async () => {
+    render(<SupportChat appId="psi-manager" userEmail="client@example.test" />);
 
-    fireEvent.click(screen.getByTitle('Soporte Técnico'));
-    fireEvent.change(container.querySelector('input[type="file"]'), {
-      target: { files: [file] },
-    });
-
-    expect(await screen.findByText(/el pago todavía no está confirmado/i)).toBeInTheDocument();
-    expect(uploadPaymentReceipt).toHaveBeenCalledWith(userEmail, file);
-  });
-
-  it('sends the receipt even when the session has a non-email username', async () => {
-    // Username (not an email) in session — the original bug source.
-    const file = new File(['receipt'], 'receipt.png', { type: 'image/png' });
-    const { container } = render(<SupportChat appId="psi-manager" userEmail="buho" />);
-
-    fireEvent.click(screen.getByTitle('Soporte Técnico'));
-    fireEvent.change(container.querySelector('input[type="file"]'), {
-      target: { files: [file] },
-    });
-
-    expect(await screen.findByText(/el pago todavía no está confirmado/i)).toBeInTheDocument();
-    expect(uploadPaymentReceipt).toHaveBeenCalledWith('buho', file);
+    expect(await screen.findByText(/Psi Manager es gratuita y no requiere pagos ni comprobantes/i))
+      .toBeInTheDocument();
+    expect(screen.queryByLabelText(/adjuntar comprobante/i)).not.toBeInTheDocument();
   });
 });
