@@ -227,6 +227,13 @@ const { data, error } = await supabase
 - **Formato localizado**: La vista de Ganancias conserva claves de mes `YYYY-MM` para agrupar/filtrar correctamente y muestra el nombre del mes usando la configuración regional seleccionada. El formulario y las tarjetas de turnos traducen frecuencia sin cambiar los valores almacenados (`unica`, `semanal`, `quincenal`, `mensual`).
 - **Decisiones**: Español es el idioma predeterminado y no se incorporaron dependencias i18n externas.
 
+### 2026-12-30 - Política de privacidad pública para PSI Manager
+- **Descripción**: Se creó una política de privacidad estática y pública, en español, inglés y francés, para el uso de PSI Manager y su presentación en Google Play.
+- **Archivo**: [`privacy-policy/index.html`](../privacy-policy/index.html)
+- **Cobertura**: Datos de cuenta, pacientes y salud, turnos, pagos, almacenamiento local, Google Calendar, soporte con Ollama Cloud/Supabase/Telegram, alojamiento Vercel y enlace voluntario a Ko-fi; incluye derechos, conservación y contacto mediante soporte.
+- **URL pública confirmada**: https://buhitoramos.github.io/psi-manager/privacy-policy/ (GitHub Pages, HTTPS, acceso sin iniciar sesión).
+- **Nota**: Confirmar con asesoría legal y añadir un email de privacidad del responsable cuando esté disponible; completar por separado el formulario Data safety de Google Play.
+
 ---
 
 ## 🤔 Decisiones Técnicas
