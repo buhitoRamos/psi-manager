@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import { updateUserPass } from '../../lib/supabaseRest';
 import './ChangePassword.css';
+import { useLanguage } from '../../contexts/LanguageContext';
 
 function ChangePassword({ onClose }) {
+  const { t } = useLanguage();
   const [currentPass, setCurrentPass] = useState('');
   const [newPass, setNewPass] = useState('');
   const [confirmPass, setConfirmPass] = useState('');
@@ -88,12 +90,12 @@ function ChangePassword({ onClose }) {
     <div className="change-password-overlay">
       <div className="change-password-modal">
         <div className="change-password-header">
-          <h3>🔑 Cambiar clave</h3>
+          <h3>🔑 {t.changePassword}</h3>
           <button className="change-password-close" onClick={onClose}>✕</button>
         </div>
         <form onSubmit={handleSubmit}>
           <div className="change-password-field">
-            <label>Clave actual</label>
+            <label>{t.currentPassword}</label>
             <input
               type="password"
               value={currentPass}
@@ -102,7 +104,7 @@ function ChangePassword({ onClose }) {
             />
           </div>
           <div className="change-password-field">
-            <label>Nueva clave</label>
+            <label>{t.newPassword}</label>
             <input
               type="password"
               value={newPass}
@@ -111,7 +113,7 @@ function ChangePassword({ onClose }) {
             />
           </div>
           <div className="change-password-field">
-            <label>Confirmar nueva clave</label>
+            <label>{t.confirmNewPassword}</label>
             <input
               type="password"
               value={confirmPass}
@@ -121,7 +123,7 @@ function ChangePassword({ onClose }) {
           </div>
           {error && <p className="change-password-error">{error}</p>}
           <button type="submit" className="change-password-btn" disabled={loading}>
-            {loading ? 'Cambiando...' : 'Cambiar clave'}
+            {loading ? t.changing : t.changePassword}
           </button>
         </form>
       </div>

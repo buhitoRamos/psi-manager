@@ -6,6 +6,7 @@ import supabaseRest from '../../lib/supabaseRest';
 import { AuthContext } from '../../App';
 import ConfirmModal from '../ConfirmModal/ConfirmModal';
 import toast from 'react-hot-toast';
+import { useLanguage } from '../../contexts/LanguageContext';
 import './Reports.css';
 
 function Reports() {
@@ -13,6 +14,7 @@ function Reports() {
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState('view'); // 'view' | 'generate'
   const { token } = useContext(AuthContext);
+  const { t } = useLanguage();
   const [deleteModal, setDeleteModal] = useState({ isOpen: false, reportId: null });
 
   // Extraer userId del token
@@ -89,19 +91,19 @@ function Reports() {
 
   return (
     <div className="reports-container">
-      <h2 className="reports-title">Informes de Progreso</h2>
+      <h2 className="reports-title">{t.progressReports}</h2>
       <div className="reports-tabs">
         <button
           className={tab === 'view' ? 'active' : ''}
           onClick={() => setTab('view')}
         >
-          Ver informes
+          {t.viewReports}
         </button>
         <button
           className={tab === 'generate' ? 'active' : ''}
           onClick={() => setTab('generate')}
         >
-          Generar informe
+          {t.generateReport}
         </button>
       </div>
       {tab === 'generate' && <ReportForm onSubmit={handleSubmit} />}

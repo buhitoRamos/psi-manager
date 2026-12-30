@@ -1,24 +1,34 @@
 import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
 import Menu from '../components/Menu/Menu';
+import { LanguageProvider } from '../contexts/LanguageContext';
+
+const defaultProps = {
+  onLogout: jest.fn(),
+  onNavigateToTurnos: jest.fn(),
+  onNavigateToPatients: jest.fn(),
+  onNavigateToPayments: jest.fn(),
+  onNavigateToReports: jest.fn(),
+  onNavigateToEarnings: jest.fn(),
+  onOpenGoogleCalendarSettings: jest.fn(),
+};
+
+function renderMenu(props = {}) {
+  return render(
+    <LanguageProvider>
+      <Menu {...defaultProps} {...props} />
+    </LanguageProvider>,
+  );
+}
 
 describe('Menu', () => {
-  const defaultProps = {
-    onLogout: jest.fn(),
-    onNavigateToTurnos: jest.fn(),
-    onNavigateToPatients: jest.fn(),
-    onNavigateToPayments: jest.fn(),
-    onNavigateToReports: jest.fn(),
-    onNavigateToEarnings: jest.fn(),
-    onOpenGoogleCalendarSettings: jest.fn(),
-  };
-
   beforeEach(() => {
     jest.clearAllMocks();
+    localStorage.setItem('psi_language', 'es');
   });
 
   test('renders hamburger button', () => {
-    render(<Menu {...defaultProps} />);
+    renderMenu();
     expect(screen.getByRole('button', { name: /menu/i })).toBeInTheDocument();
   });
 
@@ -28,6 +38,38 @@ describe('Menu', () => {
     // Menu items should appear after click
     fireEvent.click(btn);
     expect(screen.getByText('Pacientes')).toBeInTheDocument();
+  });
+
+  test('changes the menu language to English and persists it', () => {
+    localStorage.setItem('psi_language', 'es');
+    render(
+      <LanguageProvider>
+        <Menu {...defaultProps} />
+      </LanguageProvider>,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /menu/i }));
+    fireEvent.click(screen.getByRole('button', { name: 'English' }));
+
+    expect(screen.getByText('Patients')).toBeInTheDocument();
+    expect(screen.getByText('Log Out')).toBeInTheDocument();
+    expect(localStorage.getItem('psi_language')).toBe('en');
+  });
+
+  test('changes the menu language to French', () => {
+    localStorage.setItem('psi_language', 'es');
+    render(
+      <LanguageProvider>
+        <Menu {...defaultProps} />
+      </LanguageProvider>,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /menu/i }));
+    fireEvent.click(screen.getByRole('button', { name: 'Français' }));
+
+    expect(screen.getByText('Patients')).toBeInTheDocument();
+    expect(screen.getByText('Rendez-vous')).toBeInTheDocument();
+    expect(screen.getByText('Se déconnecter')).toBeInTheDocument();
   });
 
   test('calls onNavigateToPatients when Pacientes is clicked', () => {

@@ -4,6 +4,7 @@ import 'react-quill/dist/quill.snow.css';
 import toast from 'react-hot-toast';
 import supabaseRest from '../../lib/supabaseRest';
 import { AuthContext } from '../../App';
+import { useLanguage } from '../../contexts/LanguageContext';
 import './Reports.css';
 
 const initialForm = {
@@ -19,6 +20,7 @@ const initialForm = {
 function ReportForm({ onSubmit }) {
   const [form, setForm] = useState(initialForm);
   const { token, isAuthenticated } = useContext(AuthContext);
+  const { t } = useLanguage();
   const [userId, setUserId] = useState(null);
     // Extraer userId del token (igual que en Appointments)
     function extractUserIdFromToken(token) {
@@ -77,7 +79,7 @@ function ReportForm({ onSubmit }) {
 
   return (
     <form className="report-form" onSubmit={handleSubmit}>
-      <label>Paciente:</label>
+      <label>{t.patients}:</label>
       <select
         name="patient_id"
         value={form.patient_id}

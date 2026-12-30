@@ -150,7 +150,9 @@ const { data, error } = await supabase
 
 ### Menu (`src/components/Menu/`)
 - **Propósito**: Navegación lateral
-- **Features**: Logout, cambio de sección, settings, acceso a donaciones voluntarias vía Ko-fi
+- **Features**: Logout, cambio de sección, settings, acceso a donaciones voluntarias vía Ko-fi y selector de idioma
+- **Idiomas**: Español, inglés y francés; selección persistida en `localStorage['psi_language']`
+- **Dependencias**: `LanguageContext`
 - **Creado**: Inicio del proyecto
 
 ### GoogleCalendarSettings (`src/components/GoogleCalendarSettings/`)
@@ -212,6 +214,18 @@ const { data, error } = await supabase
   - `src/tests/Menu.test.js` — cobertura del diálogo y apertura segura del enlace Ko-fi
 - **Patrones usados**: `ConfirmModal` existente y apertura en pestaña nueva con `noopener,noreferrer`.
 - **Decisiones**: Se mantiene explícito que donar no es requisito para registrarse ni usar la aplicación.
+
+### 2026-12-29 - Selector de idiomas en el menú
+- **Descripción**: El menú hamburguesa permite cambiar entre español, inglés y francés. La selección se guarda en `localStorage['psi_language']` y el atributo `lang` del documento se mantiene sincronizado. El cambio se propaga a toda la aplicación mediante `LanguageContext`, incluyendo login, dashboard, panel admin, pacientes, turnos, pagos, informes, ganancias y formularios principales.
+- **Archivos**:
+  - `src/contexts/LanguageContext.js` — contexto y traducciones compartidas
+  - `src/components/Menu/Menu.js` — opciones de idioma y etiquetas traducidas del menú
+  - `src/components/Menu/Menu.css` — estilos del selector
+  - `src/tests/Menu.test.js` — cobertura de cambio a inglés y francés
+- **Patrones usados**: Context provider, persistencia en `localStorage`, controles con `aria-pressed`
+- **Cobertura adicional**: Se revisaron los textos visibles de Pacientes y Turnos, incluyendo “Agregar Paciente”, “Lista de Pacientes”, “Ver/Ocultar”, contadores encontrados, filtros y estados vacíos.
+- **Formato localizado**: La vista de Ganancias conserva claves de mes `YYYY-MM` para agrupar/filtrar correctamente y muestra el nombre del mes usando la configuración regional seleccionada. El formulario y las tarjetas de turnos traducen frecuencia sin cambiar los valores almacenados (`unica`, `semanal`, `quincenal`, `mensual`).
+- **Decisiones**: Español es el idioma predeterminado y no se incorporaron dependencias i18n externas.
 
 ---
 

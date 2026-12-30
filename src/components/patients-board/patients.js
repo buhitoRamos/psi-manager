@@ -9,6 +9,7 @@ import ConfirmModal from '../ConfirmModal/ConfirmModal';
 import AppointmentForm from '../AppointmentForm/AppointmentForm';
 import GoogleCalendarSettings from '../GoogleCalendarSettings/GoogleCalendarSettings';
 import Loading from '../Loading/Loading';
+import { getFrequencyLabel, useLanguage } from '../../contexts/LanguageContext';
 import './patients.css';
 
 // Función para extraer el user_id del token
@@ -34,8 +35,8 @@ function normalizeText(text) {
 }
 
 // Función para formatear dinero
-function formatCurrency(amount) {
-  return new Intl.NumberFormat('es-AR', {
+function formatCurrency(amount, language = 'es') {
+  return new Intl.NumberFormat(language === 'fr' ? 'fr-FR' : language === 'en' ? 'en-US' : 'es-AR', {
     style: 'currency',
     currency: 'ARS',
     minimumFractionDigits: 0
@@ -43,8 +44,8 @@ function formatCurrency(amount) {
 }
 
 // Función para formatear fecha de próxima cita
-function formatNextAppointmentDate(dateString) {
-  if (!dateString) return 'Sin turnos programados';
+function formatNextAppointmentDate(dateString, language = 'es', t) {
+  if (!dateString) return t.patientNoAppointments;
 
   try {
     const appointmentDate = new Date(dateString);
@@ -56,19 +57,19 @@ function formatNextAppointmentDate(dateString) {
     // Determinar si es hoy, mañana o una fecha específica
     let datePrefix = '';
     if (appointmentDay.getTime() === today.getTime()) {
-      datePrefix = 'Hoy';
+      datePrefix = t.today;
     } else if (appointmentDay.getTime() === tomorrow.getTime()) {
-      datePrefix = 'Mañana';
+      datePrefix = t.tomorrow;
     } else {
       // Formatear fecha normal
-      datePrefix = appointmentDate.toLocaleDateString('es-ES', {
+      datePrefix = appointmentDate.toLocaleDateString(language === 'fr' ? 'fr-FR' : language === 'en' ? 'en-US' : 'es-ES', {
         day: 'numeric',
         month: 'short'
       });
     }
 
     // Formatear hora
-    const timeString = appointmentDate.toLocaleTimeString('es-ES', {
+    const timeString = appointmentDate.toLocaleTimeString(language === 'fr' ? 'fr-FR' : language === 'en' ? 'en-US' : 'es-ES', {
       hour: '2-digit',
       minute: '2-digit',
       hour12: false
@@ -76,12 +77,13 @@ function formatNextAppointmentDate(dateString) {
 
     return `${datePrefix} ${timeString}`;
   } catch (error) {
-    return 'Fecha inválida';
+    return t.invalidDate;
   }
 }
 
 function Patients() {
   const { isAuthenticated, token } = useContext(AuthContext);
+  const { t, language } = useLanguage();
   const { onRecurringAppointmentsCreated, triggerUpdate } = useAppointmentsUpdate();
   const [patients, setPatients] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -188,7 +190,7 @@ function Patients() {
     });
   };
 
-  const addPatient = (text = 'Agregar Paciente') => {
+  const addPatient = (text = t.addPatient) => {
     return (
       <button
         className="patients-add-btn"
@@ -404,7 +406,7 @@ function Patients() {
       // Usar el nombre del paciente ya calculado
       const finalPatientName = patientName || 'el paciente';
 
-      let message = `📅 ${createdCount} turnos ${frequency}es programados para ${finalPatientName}`;
+      let message = `📅 ${createdCount} ${t.appointmentNoun} (${getFrequencyLabel(frequency, t)}) ${t.appointmentsScheduledFor} ${finalPatientName}`;
       if (deletedCount > 0) {
         message += ` (${deletedCount} turnos anteriores reemplazados)`;
       }
@@ -652,7 +654,7 @@ debugger;
   return (
     <div className="patients-container">
       <div className="patients-header">
-        <h2>Lista de Pacientes</h2>
+        <h2>{t.patientList}</h2>
         <div className="patients-header-actions">
           {patients.length > 0 && addPatient()}
         </div>
@@ -670,7 +672,7 @@ debugger;
         <div className="patients-search">
           <input
             type="text"
-            placeholder="Buscar paciente (nombre, apellido, obra social, teléfono, email)..."
+            placeholder={t.searchPatient}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="patients-search-input"
@@ -679,7 +681,7 @@ debugger;
             <button
               onClick={() => setSearchTerm('')}
               className="patients-search-clear"
-              title="Limpiar búsqueda"
+              title={t.clearSearch}
             >
               ✕
             </button>
@@ -688,10 +690,10 @@ debugger;
 
         <p className="patients-count">
           {patients.length === 0
-            ? 'No hay pacientes registrados'
+            ? t.noPatients
             : searchTerm
-              ? `${filteredPatients.length} de ${patients.length} paciente${patients.length !== 1 ? 's' : ''}`
-              : `${patients.length} paciente${patients.length !== 1 ? 's' : ''} encontrado${patients.length !== 1 ? 's' : ''}`
+              ? `${filteredPatients.length} ${t.of} ${patients.length} ${t.patientsFoundText}`
+                : `${patients.length} ${patients.length === 1 ? t.patientFound : t.foundPatients}`
           }
         </p>
       </div>
@@ -701,10 +703,10 @@ debugger;
         <div className="patients-list editing-single-column">
           <div className="patient-card">
             <div className="patient-edit-form">
-              <h3>Nuevo Paciente</h3>
+              <h3>{t.newPatient}</h3>
               <div className="edit-form-grid">
                 <div className="form-field">
-                  <label>Nombre:</label>
+                  <label>{t.patientName}:</label>
                   <input
                     type="text"
                     value={editForm.name}
@@ -713,7 +715,7 @@ debugger;
                   />
                 </div>
                 <div className="form-field">
-                  <label>Apellido:</label>
+                  <label>{t.lastName}:</label>
                   <input
                     type="text"
                     value={editForm.last_name}
@@ -722,7 +724,7 @@ debugger;
                   />
                 </div>
                 <div className="form-field">
-                  <label>Teléfono:</label>
+                  <label>{t.phone}:</label>
                   <input
                     type="tel"
                     value={editForm.tel}
@@ -740,7 +742,7 @@ debugger;
                   />
                 </div>
                 <div className="form-field">
-                  <label>Dirección:</label>
+                  <label>{t.address}:</label>
                   <input
                     type="text"
                     value={editForm.dir}
@@ -749,7 +751,7 @@ debugger;
                   />
                 </div>
                 <div className="form-field">
-                  <label>Edad:</label>
+                  <label>{t.age}:</label>
                   <input
                     type="number"
                     min="0"
@@ -761,7 +763,7 @@ debugger;
                   />
                 </div>
                 <div className="form-field">
-                  <label>Obra Social:</label>
+                  <label>{t.healthInsurance}:</label>
                   <input
                     type="text"
                     value={editForm.health_insurance}
@@ -770,7 +772,7 @@ debugger;
                   />
                 </div>
                 <div className="form-field full-width">
-                  <label>Motivo:</label>
+                  <label>{t.reason}:</label>
                   <textarea
                     value={editForm.reason}
                     onChange={(e) => handleFormChange('reason', e.target.value)}
@@ -780,8 +782,8 @@ debugger;
                 </div>
               </div>
               <div className="edit-form-actions">
-                <button className="save-btn" onClick={handleSaveEdit}>Crear</button>
-                <button className="cancel-btn" onClick={handleCancelEdit}>Cancelar</button>
+                <button className="save-btn" onClick={handleSaveEdit}>{t.create}</button>
+                <button className="cancel-btn" onClick={handleCancelEdit}>{t.cancel}</button>
               </div>
             </div>
           </div>
@@ -795,10 +797,10 @@ debugger;
               <div key={patient.id || index} className={`patient-card ${expandedPatient === patient.id ? 'expanded' : ''}`}>
                 {editingPatient === patient.id ? (
                   <div className="patient-edit-form">
-                    <h3>Editar Paciente</h3>
+                    <h3>{t.editPatient}</h3>
                     <div className="edit-form-grid">
                       <div className="form-field">
-                        <label>Nombre:</label>
+                        <label>{t.patientName}:</label>
                         <input
                           type="text"
                           value={editForm.name}
@@ -807,7 +809,7 @@ debugger;
                         />
                       </div>
                       <div className="form-field">
-                        <label>Apellido:</label>
+                        <label>{t.lastName}:</label>
                         <input
                           type="text"
                           value={editForm.last_name}
@@ -816,7 +818,7 @@ debugger;
                         />
                       </div>
                       <div className="form-field">
-                        <label>Teléfono:</label>
+                        <label>{t.phone}:</label>
                         <input
                           type="tel"
                           value={editForm.tel}
@@ -825,7 +827,7 @@ debugger;
                         />
                       </div>
                       <div className="form-field">
-                        <label>Email:</label>
+                        <label>{t.email}:</label>
                         <input
                           type="email"
                           value={editForm.email}
@@ -834,7 +836,7 @@ debugger;
                         />
                       </div>
                       <div className="form-field">
-                        <label>Dirección:</label>
+                        <label>{t.address}:</label>
                         <input
                           type="text"
                           value={editForm.dir}
@@ -843,7 +845,7 @@ debugger;
                         />
                       </div>
                       <div className="form-field">
-                        <label>Edad:</label>
+                        <label>{t.age}:</label>
                         <input
                           type="number"
                           min="0"
@@ -855,7 +857,7 @@ debugger;
                         />
                       </div>
                       <div className="form-field">
-                        <label>Obra Social:</label>
+                        <label>{t.healthInsurance}:</label>
                         <input
                           type="text"
                           value={editForm.health_insurance}
@@ -864,7 +866,7 @@ debugger;
                         />
                       </div>
                       <div className="form-field full-width">
-                        <label>Motivo:</label>
+                        <label>{t.reason}:</label>
                         <textarea
                           value={editForm.reason}
                           onChange={(e) => handleFormChange('reason', e.target.value)}
@@ -874,8 +876,8 @@ debugger;
                       </div>
                     </div>
                     <div className="edit-form-actions">
-                      <button className="save-btn" onClick={handleSaveEdit}>Guardar</button>
-                      <button className="cancel-btn" onClick={handleCancelEdit}>Cancelar</button>
+                      <button className="save-btn" onClick={handleSaveEdit}>{t.save}</button>
+                      <button className="cancel-btn" onClick={handleCancelEdit}>{t.cancel}</button>
                     </div>
                   </div>
                 ) : (
@@ -883,13 +885,13 @@ debugger;
                     <div className="patient-info">
                       <div className="patient-header">
                         <div className="patient-title">
-                          <h3 className="patient-name">{patient.name || 'Sin nombre'}</h3>
+                          <h3 className="patient-name">{patient.name || t.noName}</h3>
                           {patient.last_name && <p className="patient-lastname">{patient.last_name}</p>}
                         </div>
                         <button
                           className="appointment-btn"
                           onClick={() => handleOpenAppointment(patient)}
-                          title="Programar turno"
+                          title={t.scheduleAppointment}
                         >
                           📅
                         </button>
@@ -900,7 +902,7 @@ debugger;
                         <div className="patient-debt-alert">
                           <span className="debt-icon">⚠️</span>
                           <span className="debt-text">
-                            Debe: {formatCurrency(patient.debt)}
+                            {t.owes}: {formatCurrency(patient.debt, language)}
                           </span>
                         </div>
                       )}
@@ -909,17 +911,17 @@ debugger;
                       {expandedPatient === patient.id && (
                         <div className="patient-financial-summary">
                           <div className="financial-item">
-                            <span className="financial-label">Total de honorarios:</span>
-                            <span className="financial-amount">{formatCurrency(patient.totalAppointments || 0)}</span>
+                            <span className="financial-label">{t.totalFees}:</span>
+                            <span className="financial-amount">{formatCurrency(patient.totalAppointments || 0, language)}</span>
                           </div>
                           <div className="financial-item">
-                            <span className="financial-label">Honorarios cancelados:</span>
-                            <span className="financial-amount">{formatCurrency(patient.totalPayments || 0)}</span>
+                            <span className="financial-label">{t.paidFees}:</span>
+                            <span className="financial-amount">{formatCurrency(patient.totalPayments || 0, language)}</span>
                           </div>
                           <div className="financial-item financial-debt">
-                            <span className="financial-label">Saldo:</span>
+                            <span className="financial-label">{t.balance}:</span>
                             <span className={`financial-amount ${patient.debt > 0 ? 'debt' : patient.debt < 0 ? 'credit' : 'neutral'}`}>
-                              {formatCurrency(patient.debt || 0)}
+                              {formatCurrency(patient.debt || 0, language)}
                             </span>
                           </div>
                         </div>
@@ -930,8 +932,8 @@ debugger;
                         <span className="next-appointment-icon">📅</span>
                         <span className="next-appointment-text">
                           {patient.nextAppointment
-                            ? formatNextAppointmentDate(patient.nextAppointment.date)
-                            : 'Sin turnos programados'
+                            ? formatNextAppointmentDate(patient.nextAppointment.date, language, t)
+                            : t.patientNoAppointments
                           }
                         </span>
                       </div>
@@ -957,7 +959,7 @@ debugger;
                         className="patient-view-btn"
                         onClick={() => togglePatientDetails(patient.id)}
                       >
-                        {expandedPatient === patient.id ? 'Ocultar' : 'Ver'}
+                        {expandedPatient === patient.id ? t.hide : t.view}
                       </button>
                     </div>
 
@@ -968,13 +970,13 @@ debugger;
                           className="patient-edit-btn"
                           onClick={() => handleEditPatient(patient)}
                         >
-                          Editar
+                          {t.edit}
                         </button>
                         <button
                           className="patient-delete-btn"
                           onClick={() => handleDeletePatient(patient)}
                         >
-                          Eliminar
+                          {t.delete}
                         </button>
                       </div>
                     )}
@@ -984,18 +986,18 @@ debugger;
             ))
           ) : (
             <div className="patients-empty">
-              <p>No se encontraron pacientes con "{searchTerm}"</p>
+              <p>{t.noPatientsFound} "{searchTerm}"</p>
               <button onClick={() => setSearchTerm('')} className="patients-add-btn">
-                Limpiar búsqueda
+                {t.clearSearch}
               </button>
             </div>
           )}
         </div>
       ) : (
         <div className="patients-empty">
-          <p>No hay pacientes registrados para este usuario.</p>
+          <p>{t.noPatientsForUser}</p>
           {
-            addPatient('Primer Paciente')
+            addPatient(t.firstPatient)
           }
         </div>
       )}
@@ -1018,7 +1020,7 @@ debugger;
           <div className="appointment-confirm-modal">
             <h3>Turnos Recurrentes</h3>
             <p>
-              ¿Desea reemplazar los turnos {recurringConfirmModal.appointmentData?.frequency || 'recurrentes'}es existentes pendientes de {recurringConfirmModal.patientName || 'el paciente'}?
+              ¿Desea reemplazar los turnos {getFrequencyLabel(recurringConfirmModal.appointmentData?.frequency, t, true)} existentes pendientes de {recurringConfirmModal.patientName || 'el paciente'}?
             </p>
             <div className="confirmation-details">
               <div className="option">

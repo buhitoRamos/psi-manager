@@ -11,12 +11,14 @@ import Menu from "../../components/Menu/Menu";
 import GoogleCalendarSettings from "../../components/GoogleCalendarSettings/GoogleCalendarSettings";
 import ChangePassword from "../../components/ChangePassword/ChangePassword";
 import { getAuthStatusByUserId } from '../../lib/authStatusRest';
+import { useLanguage } from '../../contexts/LanguageContext';
 
 
 
 const Dashboard = () => {
   const navigate = useNavigate();
   const { handleAuth } = useContext(AuthContext);
+  const { t } = useLanguage();
   const [currentSection, setCurrentSection] = useState('patients');
   const [showGoogleCalendarSettings, setShowGoogleCalendarSettings] = useState(false);
   const [showChangePassword, setShowChangePassword] = useState(false);
@@ -81,11 +83,11 @@ useEffect(() => {
         <div className="dashboard-title" onClick={handleNavigateToPatients} style={{ cursor: 'pointer' }}>
           <img src="/logo.svg" alt="Psi" className="dashboard-logo" />
           <div className="title-content">
-            <span className="main-title">Dashboard</span>
-            {currentSection === 'turnos' && <span className="section-indicator">- Turnos</span>}
-            {currentSection === 'patients' && <span className="section-indicator">- Pacientes</span>}
-            {currentSection === 'pagos' && <span className="section-indicator">- Pagos</span>}
-            {currentSection === 'reports' && <span className="section-indicator">- Informes</span>}
+            <span className="main-title">{t.dashboard}</span>
+            {currentSection === 'turnos' && <span className="section-indicator">- {t.appointments}</span>}
+            {currentSection === 'patients' && <span className="section-indicator">- {t.patients}</span>}
+            {currentSection === 'pagos' && <span className="section-indicator">- {t.payments}</span>}
+            {currentSection === 'reports' && <span className="section-indicator">- {t.reports}</span>}
           </div>
         </div>
         <Menu 

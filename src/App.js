@@ -7,6 +7,7 @@ import LoginPage from './pages/login-page/login';
 import Dashboard from './pages/dahboard-page/dashboard';
 import AdminDashboard from './pages/admin-dashboard/AdminDashboard';
 import SupportChat from './components/SupportChat/SupportChat';
+import { LanguageProvider } from './contexts/LanguageContext';
 
 
 export const AuthContext = createContext(null);
@@ -42,10 +43,11 @@ function App() {
   }, []);
 
   return (
-    <AuthContext.Provider value={{ isAuthenticated, token, handleAuth }}>
-      <AppointmentsUpdateProvider>
-        <Router>
-          <div className="App">
+    <LanguageProvider>
+      <AuthContext.Provider value={{ isAuthenticated, token, handleAuth }}>
+        <AppointmentsUpdateProvider>
+          <Router>
+            <div className="App">
             <Routes>
               <Route path="/login" element={!isAuthenticated ? <LoginPage /> : <Navigate to={localStorage.getItem('user_role') === 'admin' ? "/admin" : "/dashboard"} />} />
               <Route path="/admin" element={isAuthenticated && localStorage.getItem('user_role') === 'admin' ? <AdminDashboard /> : <Navigate to="/login" />} />
@@ -92,10 +94,11 @@ function App() {
               }}
             />
             <SupportChat appId="psi-manager" userEmail={localStorage.getItem('user_email')} />
-          </div>
-        </Router>
-      </AppointmentsUpdateProvider>
-    </AuthContext.Provider>
+            </div>
+          </Router>
+        </AppointmentsUpdateProvider>
+      </AuthContext.Provider>
+    </LanguageProvider>
   );
 }
 

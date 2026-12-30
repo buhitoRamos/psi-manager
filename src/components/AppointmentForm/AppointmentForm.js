@@ -1,13 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
 import Loading from '../Loading/Loading';
+import { useLanguage } from '../../contexts/LanguageContext';
 import './AppointmentForm.css';
-
-// Función auxiliar para obtener el nombre del día de la semana
-function getDayOfWeekName(date) {
-  const days = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
-  return days[date.getDay()];
-}
 
 // Función auxiliar para generar fechas recurrentes
 function generateRecurringDates(startDate, frequency, maxAppointments = 52) {
@@ -77,6 +72,7 @@ function AppointmentForm({
   addToCalendar = true, 
   onAddToCalendarChange = null 
 }) {
+    const { t, language } = useLanguage();
     // Checkbox para Google Calendar
     const [localAddToCalendar, setLocalAddToCalendar] = useState(addToCalendar);
 
@@ -235,17 +231,18 @@ function AppointmentForm({
         const startDate = new Date(formData.date);
         const previewDates = generateRecurringDates(startDate, formData.frequency);
         // Preparar mensaje de confirmación más detallado
-        const dayName = getDayOfWeekName(startDate);
+        const locale = language === 'fr' ? 'fr-FR' : language === 'en' ? 'en-US' : 'es-ES';
+        const dayName = startDate.toLocaleDateString(locale, { weekday: 'long' });
         let patternDescription = '';
         if (formData.frequency === 'semanal') {
-          patternDescription = `todos los ${dayName}s`;
+          patternDescription = `${t.weeklyPattern} ${dayName}`;
         } else if (formData.frequency === 'quincenal') {
-          patternDescription = `cada 2 ${dayName}s (quincenal)`;
+          patternDescription = `${t.everyTwoWeeksPrefix} ${dayName} ${t.everyTwoWeeksSuffix}`.trim();
         } else if (formData.frequency === 'mensual') {
           const dayNumber = startDate.getDate();
-          patternDescription = `el día ${dayNumber} de cada mes`;
+          patternDescription = `${t.monthlyPattern} ${dayNumber} ${t.monthlyPatternSuffix}`;
         }
-        const confirmMessage = `Se van a crear ${previewDates.length} turnos ${patternDescription} desde el ${startDate.toLocaleDateString('es-ES')} hasta el ${previewDates[previewDates.length - 1].toLocaleDateString('es-ES')}.`;
+        const confirmMessage = `${t.recurringCreationLead} ${previewDates.length} ${t.appointmentNoun} ${patternDescription} ${t.fromDate} ${startDate.toLocaleDateString(locale)} ${t.untilDate} ${previewDates[previewDates.length - 1].toLocaleDateString(locale)}.`;
         // Preparar datos para la función de turnos recurrentes
         const appointmentData = {
           ...formData,
@@ -342,43 +339,44 @@ function AppointmentForm({
             </div>
 
             <div className="form-field">
-              <label htmlFor="frequency">Frecuencia</label>
+              <label htmlFor="frequency">{t.frequency}</label>
               <select
                 id="frequency"
                 value={formData.frequency}
                 onChange={(e) => handleChange('frequency', e.target.value)}
                 className="form-select"
               >
-                <option value="unica">Única</option>
-                <option value="semanal">Semanal</option>
-                <option value="quincenal">Quincenal</option>
-                <option value="mensual">Mensual</option>
+                <option value="unica">{t.frequencyOnce}</option>
+                <option value="semanal">{t.frequencyWeekly}</option>
+                <option value="quincenal">{t.frequencyBiweekly}</option>
+                <option value="mensual">{t.frequencyMonthly}</option>
               </select>
               
               {/* Vista previa de turnos recurrentes */}
               {formData.frequency !== 'unica' && formData.date && (
                 <div className="recurring-preview">
                   <small className="recurring-info">
-                    📅 Se crearán turnos {formData.frequency}es por 1 año
+                    📅 {t.recurringAppointmentsCreated} {t.recurringAppointmentsDuration}
                     {(() => {
                       const startDate = new Date(formData.date);
                       const dates = generateRecurringDates(startDate, formData.frequency);
-                      const dayName = startDate.toLocaleDateString('es-ES', { weekday: 'long' });
+                      const locale = language === 'fr' ? 'fr-FR' : language === 'en' ? 'en-US' : 'es-ES';
+                      const dayName = startDate.toLocaleDateString(locale, { weekday: 'long' });
                       
                       let frequencyText = '';
                       if (formData.frequency === 'semanal') {
-                        frequencyText = `todos los ${dayName}s`;
+                        frequencyText = `${t.weeklyPattern} ${dayName}`;
                       } else if (formData.frequency === 'quincenal') {
-                        frequencyText = `cada 2 ${dayName}s`;
+                        frequencyText = `${t.everyTwoWeeksPrefix} ${dayName} ${t.everyTwoWeeksSuffix}`.trim();
                       } else if (formData.frequency === 'mensual') {
                         const dayNumber = startDate.getDate();
-                        frequencyText = `el día ${dayNumber} de cada mes`;
+                        frequencyText = `${t.monthlyPattern} ${dayNumber} ${t.monthlyPatternSuffix}`;
                       }
                       
                       return (
                         <span className="dates-count">
                           <br />
-                          {frequencyText} ({dates.length} turnos total)
+                          {frequencyText} ({dates.length} {t.recurringAppointmentsTotal})
                         </span>
                       );
                     })()}

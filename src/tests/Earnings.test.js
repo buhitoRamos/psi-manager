@@ -42,12 +42,14 @@ jest.mock('../lib/supabaseClient', () => ({
 }));
 
 import Earnings from '../components/Earnings/Earnings';
+import { LanguageProvider } from '../contexts/LanguageContext';
 
 const authValue = { isAuthenticated: true, token: 'user-1-123', handleAuth: jest.fn() };
 
 describe('Earnings', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    localStorage.setItem('psi_language', 'es');
   });
 
   test('renders loading state initially', () => {
@@ -127,6 +129,25 @@ describe('Earnings', () => {
     // Should show some earnings data
     const container = document.querySelector('.earnings-container');
     expect(container).toBeTruthy();
+  });
+
+  test('formats earnings months in the selected language', async () => {
+    localStorage.setItem('psi_language', 'en');
+    const supabaseRest = require('../lib/supabaseRest').default;
+    supabaseRest.getAppointmentsByUserId.mockResolvedValue(mockAppointments);
+    supabaseRest.getPaymentsByUserId.mockResolvedValue(mockPayments);
+    await act(async () => {
+      render(
+        <LanguageProvider>
+          <AuthContext.Provider value={authValue}>
+            <Earnings />
+          </AuthContext.Provider>
+        </LanguageProvider>
+      );
+    });
+
+    expect(await screen.findByText('January 2026')).toBeInTheDocument();
+    expect(screen.getByText('February 2026')).toBeInTheDocument();
   });
 
   test('shows filter controls after loading', async () => {

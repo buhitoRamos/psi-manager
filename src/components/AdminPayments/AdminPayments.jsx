@@ -3,9 +3,12 @@ import { supabase } from '../../lib/supabaseClient';
 import { toast } from 'react-hot-toast';
 import { getAuthStatusByUserId, updateAuthStatus, insertAuthStatus } from '../../lib/authStatusRest';
 import ConfirmModal from '../ConfirmModal/ConfirmModal';
+import { useLanguage } from '../../contexts/LanguageContext';
 import './AdminPayments.css';
 
 export default function AdminPayments({ user }) {
+  const { language } = useLanguage();
+  const locale = language === 'fr' ? 'fr-FR' : language === 'en' ? 'en-US' : 'es-AR';
   const [users, setUsers] = useState([]);
   const [selectedUserId, setSelectedUserId] = useState(null);
   const [amount, setAmount] = useState('');
@@ -373,11 +376,7 @@ export default function AdminPayments({ user }) {
   }
 
   function getMonthName(month) {
-    const months = [
-      'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
-      'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre',
-    ];
-    return months[month - 1];
+    return new Intl.DateTimeFormat(locale, { month: 'long' }).format(new Date(2020, month - 1, 1));
   }
 
   function groupPaymentsByMonth(paymentsArray) {
@@ -503,7 +502,7 @@ export default function AdminPayments({ user }) {
                               <div key={payment.id} className="payment-card">
                                 <div className="payment-info">
                                   <div className="payment-date">
-                                    {new Date(payment.created_at).toLocaleDateString('es-AR', {
+                                    {new Date(payment.created_at).toLocaleDateString(locale, {
                                       day: 'numeric',
                                       month: 'short',
                                       year: 'numeric',
@@ -587,7 +586,7 @@ export default function AdminPayments({ user }) {
                 <div className="register-payment-form">
                   <h3>Registrar Membresía para {selectedUser.user}</h3>
                   <p className="period-info">
-                    {new Date(paymentDate).toLocaleDateString('es-AR', {
+                    {new Date(paymentDate).toLocaleDateString(locale, {
                       year: 'numeric',
                       month: 'long',
                       day: 'numeric',
@@ -625,7 +624,7 @@ export default function AdminPayments({ user }) {
                         <div key={p.id} className="payment-card">
                           <div className="payment-info">
                             <div className="payment-date">
-                              {new Date(p.created_at).toLocaleDateString('es-AR')}
+                              {new Date(p.created_at).toLocaleDateString(locale)}
                             </div>
                             <div className="payment-description">
                               {p.description || 'Membresía mensual'}

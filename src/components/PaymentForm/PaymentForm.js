@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
+import { useLanguage } from '../../contexts/LanguageContext';
 import './PaymentForm.css';
 
 function PaymentForm({ isOpen, onClose, onSave, patients, existingPayment = null }) {
+  const { t } = useLanguage();
   const [formData, setFormData] = useState({
     patient_id: '',
     payment: '',
@@ -97,7 +99,7 @@ function PaymentForm({ isOpen, onClose, onSave, patients, existingPayment = null
       <div className="payment-form-modal">
         <div className="payment-form-header">
           <h3>
-            {existingPayment ? 'Editar Pago' : 'Nuevo Pago'}
+            {existingPayment ? t.editPayment : t.newPayment}
           </h3>
           <button
             onClick={handleCancel}
@@ -112,7 +114,7 @@ function PaymentForm({ isOpen, onClose, onSave, patients, existingPayment = null
           {/* Selección de paciente */}
           <div className="form-group">
             <label htmlFor="patient_id" className="form-label">
-              Paciente *
+              {t.patients} *
             </label>
             <select
               id="patient_id"
@@ -122,7 +124,7 @@ function PaymentForm({ isOpen, onClose, onSave, patients, existingPayment = null
               required
               disabled={loading}
             >
-              <option value="">Selecciona un paciente</option>
+              <option value="">{t.selectPatient}</option>
               {patients.map(patient => (
                 <option key={patient.id} value={patient.id}>
                   {patient.name} {patient.last_name}
@@ -134,7 +136,7 @@ function PaymentForm({ isOpen, onClose, onSave, patients, existingPayment = null
           {/* honorarios del pago */}
           <div className="form-group">
             <label htmlFor="payment" className="form-label">
-              honorarios adeudados *
+              {t.amountFees} *
             </label>
             <div className="amount-input-wrapper">
               <span className="currency-symbol">$</span>
@@ -167,7 +169,7 @@ function PaymentForm({ isOpen, onClose, onSave, patients, existingPayment = null
               onChange={(e) => handleChange('contribution_ob', e.target.value)}
               className="form-textarea"
               rows="4"
-              placeholder="Observaciones sobre el pago (opcional)"
+              placeholder={t.paymentObservationPlaceholder}
               disabled={loading}
             />
             <small className="form-help">
@@ -183,7 +185,7 @@ function PaymentForm({ isOpen, onClose, onSave, patients, existingPayment = null
               className="btn-cancel"
               disabled={loading}
             >
-              Cancelar
+              {t.cancel}
             </button>
             <button
               type="submit"
@@ -191,8 +193,8 @@ function PaymentForm({ isOpen, onClose, onSave, patients, existingPayment = null
               disabled={loading}
             >
               {loading 
-                ? (existingPayment ? 'Actualizando...' : 'Guardando...')
-                : (existingPayment ? 'Actualizar Pago' : 'Guardar Pago')
+                ? (existingPayment ? t.loading : t.save)
+                : (existingPayment ? t.editPayment : t.save)
               }
             </button>
           </div>

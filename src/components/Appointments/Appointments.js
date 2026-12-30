@@ -9,6 +9,7 @@ import Loading from '../Loading/Loading';
 import './Appointments.css';
 import { createCalendarEvent } from '../../lib/googleCalendar';
 import { reconnectGoogleCalendar } from '../../lib/googleCalendarReconnect';
+import { getFrequencyLabel, useLanguage } from '../../contexts/LanguageContext';
 
 // Función para extraer el user_id del token
 function extractUserIdFromToken(token) {
@@ -42,6 +43,7 @@ function normalizeText(text) {
 }
 
 function Appointments() {
+    const { t } = useLanguage();
     // Estado para el acordeón de eliminación masiva
     const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
   // Spinner state for recurring modal
@@ -403,8 +405,8 @@ function Appointments() {
         if (!result) throw new Error('No se recibió respuesta del servidor');
         const createdCount = result.createdCount || 0;
         const deletedCount = result.deletedCount || 0;
-        const frequency = appointmentData?.frequency || 'recurrentes';
-        let message = `📅 ${createdCount} turnos ${frequency}es programados para ${patient.name}`;
+        const frequency = getFrequencyLabel(appointmentData?.frequency, t);
+        let message = `📅 ${createdCount} ${t.appointmentNoun} (${frequency}) ${t.appointmentsScheduledFor} ${patient.name}`;
         if (deletedCount > 0) {
           message += ` (${deletedCount} turnos anteriores reemplazados)`;
         }
@@ -735,9 +737,9 @@ function Appointments() {
   // Obtener texto del estado
   const getStatusText = (status) => {
     switch (status) {
-      case 'en_espera': return 'En Espera';
-      case 'finalizado': return 'Finalizado';
-      case 'cancelado': return 'Cancelado';
+      case 'en_espera': return t.waiting;
+      case 'finalizado': return t.completed;
+      case 'cancelado': return t.cancelled;
       default: return status;
     }
   };
@@ -820,7 +822,7 @@ function Appointments() {
               </div>
             )}
       <div className="appointments-header">
-        <h2>Turnos Programados</h2>
+        <h2>{t.scheduledAppointments}</h2>
         <p className="appointments-user-info">Usuario ID: {userId}</p>
         {/* Selector y botón para agregar turno */}
         <div className="appointments-add-section-modern">
@@ -833,7 +835,7 @@ function Appointments() {
               }}
               className="appointments-patient-select-modern"
             >
-              <option value="">Selecciona un paciente...</option>
+              <option value="">{t.selectPatient}</option>
               {patientsList.map(patient => (
                 <option key={patient.id} value={patient.id}>
                   {patient.name} {patient.last_name}
@@ -857,7 +859,7 @@ function Appointments() {
             }}
             disabled={!selectedPatient}
           >
-            <span className="add-btn-icon">➕</span> <span>Agregar Turno</span>
+            <span className="add-btn-icon">➕</span> <span>{t.addAppointment}</span>
           </button>
         </div>
         {/* Información completa del paciente seleccionado */}
@@ -869,50 +871,50 @@ function Appointments() {
               </h3>
               {selectedPatient.hasDebt && selectedPatient.debt > 0 && (
                 <span className="patient-info-debt-badge">
-                  ⚠️ Debe: {new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS', minimumFractionDigits: 0 }).format(selectedPatient.debt)}
+                  ⚠️ {t.owes}: {new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS', minimumFractionDigits: 0 }).format(selectedPatient.debt)}
                 </span>
               )}
             </div>
             <div className="patient-info-grid">
               {selectedPatient.tel && (
                 <div className="patient-info-item">
-                  <span className="patient-info-label">📞 Teléfono</span>
+                  <span className="patient-info-label">📞 {t.phone}</span>
                   <span className="patient-info-value">{selectedPatient.tel}</span>
                 </div>
               )}
               {selectedPatient.email && (
                 <div className="patient-info-item">
-                  <span className="patient-info-label">📧 Email</span>
+                  <span className="patient-info-label">📧 {t.email}</span>
                   <span className="patient-info-value">{selectedPatient.email}</span>
                 </div>
               )}
               {selectedPatient.dir && (
                 <div className="patient-info-item">
-                  <span className="patient-info-label">🏠 Dirección</span>
+                  <span className="patient-info-label">🏠 {t.address}</span>
                   <span className="patient-info-value">{selectedPatient.dir}</span>
                 </div>
               )}
               {selectedPatient.age && (
                 <div className="patient-info-item">
-                  <span className="patient-info-label">⏳ Edad</span>
+                  <span className="patient-info-label">⏳ {t.age}</span>
                   <span className="patient-info-value">{selectedPatient.age}</span>
                 </div>
               )}
               {selectedPatient.health_insurance && (
                 <div className="patient-info-item">
-                  <span className="patient-info-label">🏥 Obra Social</span>
+                  <span className="patient-info-label">🏥 {t.healthInsurance}</span>
                   <span className="patient-info-value">{selectedPatient.health_insurance}</span>
                 </div>
               )}
               {selectedPatient.reason && (
                 <div className="patient-info-item patient-info-item-full">
-                  <span className="patient-info-label">📝 Motivo</span>
+                  <span className="patient-info-label">📝 {t.reason}</span>
                   <span className="patient-info-value">{selectedPatient.reason}</span>
                 </div>
               )}
               {selectedPatient.nextAppointment && (
                 <div className="patient-info-item patient-info-item-full">
-                  <span className="patient-info-label">📅 Próxima Cita</span>
+                  <span className="patient-info-label">📅 {t.nextAppointment}</span>
                   <span className="patient-info-value patient-info-next-appointment">
                     {new Date(selectedPatient.nextAppointment.date).toLocaleDateString('es-ES', {
                       day: 'numeric',
@@ -934,7 +936,7 @@ function Appointments() {
             <div className="appointments-search-flex">
               <input
                 type="text"
-                placeholder="Buscar por nombre del paciente u observación..."
+                placeholder={t.searchAppointments}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="appointments-search-input-modern"
@@ -943,7 +945,7 @@ function Appointments() {
                 <button
                   onClick={() => setSearchTerm('')}
                   className="appointments-search-clear"
-                  title="Limpiar búsqueda"
+                  title={t.clearSearch}
                 >
                   ✕
                 </button>
@@ -955,10 +957,10 @@ function Appointments() {
                 onChange={(e) => setFilterStatus(e.target.value)}
                 className="appointments-filter-select"
               >
-                <option value="all">Todos los estados</option>
-                <option value="en_espera">📝 En Espera</option>
-                <option value="finalizado">✅ Finalizados</option>
-                <option value="cancelado">❌ Cancelados</option>
+                <option value="all">{t.allStatuses}</option>
+                <option value="en_espera">📝 {t.waiting}</option>
+                <option value="finalizado">✅ {t.completed}</option>
+                <option value="cancelado">❌ {t.cancelled}</option>
               </select>
               <span className="select-arrow select-arrow-filter">▼</span>
             </div>
@@ -975,7 +977,7 @@ function Appointments() {
               aria-controls="bulk-delete-content"
             >
               <span className={`chevron${bulkDeleteOpen ? ' open' : ''}`}>▼</span>
-              <span>Eliminar Turnos Pendientes</span>
+              <span>{t.deletePendingAppointments}</span>
             </button>
             <div
               id="bulk-delete-content"
@@ -1017,12 +1019,12 @@ function Appointments() {
         
         <p className="appointments-count">
           {appointments.length === 0 
-            ? 'No hay turnos registrados' 
+            ? t.noAppointmentsRegistered
             : selectedPatient
-              ? `${filteredAppointments.length} turno${filteredAppointments.length !== 1 ? 's' : ''} de ${selectedPatient.name} ${selectedPatient.last_name || ''}`
+              ? `${filteredAppointments.length} ${t.appointmentsCountForPatient} ${selectedPatient.name} ${selectedPatient.last_name || ''}`
               : searchTerm || filterStatus !== 'all'
-                ? `${filteredAppointments.length} de ${appointments.length} turno${appointments.length !== 1 ? 's' : ''}`
-                : `${appointments.length} turno${appointments.length !== 1 ? 's' : ''} encontrado${appointments.length !== 1 ? 's' : ''}`
+                ? `${filteredAppointments.length} ${t.of} ${appointments.length} ${t.appointmentsFound}`
+                : `${appointments.length} ${t.appointmentsFound}`
           }
         </p>
       </div>
@@ -1058,7 +1060,7 @@ function Appointments() {
                   
                   <div className="appointment-info">
                     <div className="appointment-frequency">
-                      🔄 {appointment.frequency === 'unica' ? 'Única' : appointment.frequency}
+                      🔄 {getFrequencyLabel(appointment.frequency, t)}
                     </div>
                     {appointment.amount > 0 && (
                       <div className="appointment-amount">
@@ -1070,7 +1072,7 @@ function Appointments() {
                 
                 {appointment.observation && (
                   <div className="appointment-observation">
-                    <h4>Observaciones:</h4>
+                    <h4>{t.observations}:</h4>
                     <p>{appointment.observation}</p>
                   </div>
                 )}
@@ -1081,21 +1083,21 @@ function Appointments() {
                     onClick={() => handleEditAppointment(appointment)}
                     title="Editar turno"
                   >
-                    ✏️ Editar
+                    ✏️ {t.edit}
                   </button>
                   <button
                     className="appointment-delete-btn"
                     onClick={() => handleDeleteAppointment(appointment)}
                     title="Eliminar turno"
                   >
-                    🗑️ Eliminar
+                    🗑️ {t.delete}
                   </button>
                 </div>
                 
                 <div className="appointment-meta">
-                  <small>Creado: {formatDate(appointment.created_at)}</small>
+                  <small>{t.created}: {formatDate(appointment.created_at)}</small>
                   {appointment.updated_at !== appointment.created_at && (
-                    <small>Actualizado: {formatDate(appointment.updated_at)}</small>
+                    <small>{t.updated}: {formatDate(appointment.updated_at)}</small>
                   )}
                 </div>
               </div>
@@ -1104,8 +1106,8 @@ function Appointments() {
             <div className="appointments-empty">
               <p>
                 {searchTerm || filterStatus !== 'all' 
-                  ? 'No se encontraron turnos con los filtros aplicados'
-                  : 'No se encontraron turnos'
+                  ? t.noAppointmentsWithFilters
+                  : t.noAppointmentsFound
                 }
               </p>
               {(searchTerm || filterStatus !== 'all') && (
@@ -1113,7 +1115,7 @@ function Appointments() {
                   onClick={() => { setSearchTerm(''); setFilterStatus('all'); }} 
                   className="appointments-clear-filters-btn"
                 >
-                  Limpiar filtros
+                  {t.clearFilters}
                 </button>
               )}
             </div>
@@ -1123,8 +1125,8 @@ function Appointments() {
         <div className="appointments-empty">
           <div className="appointments-empty-content">
             <img src="/logo.svg" alt="Psi" className="appointments-empty-icon" />
-            <h3>No hay turnos programados</h3>
-            <p>Los turnos que se creen desde la lista de pacientes aparecerán aquí.</p>
+            <h3>{t.noAppointmentsScheduled}</h3>
+            <p>{t.noAppointmentsScheduledDescription}</p>
           </div>
         </div>
       )}

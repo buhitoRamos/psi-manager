@@ -2,11 +2,13 @@ import React, { useState, useEffect, useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AuthContext } from '../../App';
 import AdminPayments from '../../components/AdminPayments/AdminPayments';
+import { useLanguage } from '../../contexts/LanguageContext';
 import './AdminDashboard.css';
 
 export default function AdminDashboard() {
   const navigate = useNavigate();
   const { handleAuth } = useContext(AuthContext);
+  const { t } = useLanguage();
   const [currentView, setCurrentView] = useState('payments');
 
   // Verificar que el usuario tenga role admin
@@ -30,8 +32,8 @@ export default function AdminDashboard() {
   };
 
   const menuItems = [
-    { key: 'payments', label: '💰 Membresías', icon: '💰' },
-    { key: 'users', label: '👥 Usuarios', icon: '👥' },
+    { key: 'payments', label: `💰 ${t.memberships}`, icon: '💰' },
+    { key: 'users', label: `👥 ${t.users}`, icon: '👥' },
   ];
 
   return (
@@ -40,9 +42,9 @@ export default function AdminDashboard() {
         <div className="admin-title" onClick={() => setCurrentView('payments')} style={{ cursor: 'pointer' }}>
           <img src="/logo.svg" alt="Psi" className="admin-logo" />
           <div className="title-content">
-            <span className="main-title">Panel Admin</span>
-            {currentView === 'payments' && <span className="section-indicator">- Membresías</span>}
-            {currentView === 'users' && <span className="section-indicator">- Usuarios</span>}
+            <span className="main-title">{t.adminPanel}</span>
+            {currentView === 'payments' && <span className="section-indicator">- {t.memberships}</span>}
+            {currentView === 'users' && <span className="section-indicator">- {t.users}</span>}
           </div>
         </div>
         <nav className="admin-nav">
@@ -56,7 +58,7 @@ export default function AdminDashboard() {
             </button>
           ))}
           <button className="nav-btn logout-btn" onClick={handleLogout}>
-            Cerrar sesión
+            {t.logout}
           </button>
         </nav>
       </header>

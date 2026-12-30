@@ -4,6 +4,7 @@ import { AuthContext } from '../../App';
 import supabaseRest from '../../lib/supabaseRest';
 import PaymentForm from '../PaymentForm/PaymentForm';
 import ConfirmModal from '../ConfirmModal/ConfirmModal';
+import { useLanguage } from '../../contexts/LanguageContext';
 import './Payments.css';
 
 // Función para extraer el user_id del token
@@ -55,6 +56,7 @@ function formatCurrency(amount) {
 
 function Payments() {
   const { isAuthenticated, token } = useContext(AuthContext);
+  const { t } = useLanguage();
   const [payments, setPayments] = useState([]);
   const [patients, setPatients] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -210,7 +212,7 @@ function Payments() {
   // Función para obtener nombre del paciente
   const getPatientName = (patientId) => {
     const patient = patients.find(p => p.id === patientId);
-    return patient ? `${patient.name} ${patient.last_name}` : 'Paciente no encontrado';
+    return patient ? `${patient.name} ${patient.last_name}` : t.noPatientsFound;
   };
 
   // Filtrar pagos por término de búsqueda (ignorando acentos)
@@ -231,7 +233,7 @@ function Payments() {
         <div className="payments-loading">
           <div className="payments-loading-content">
             <div className="payments-loading-spinner"></div>
-            <p>Cargando pagos...</p>
+            <p>{t.loadingPayments}</p>
           </div>
         </div>
       </div>
@@ -243,13 +245,13 @@ function Payments() {
       <div className="payments-container">
         <div className="payments-error">
           <div className="payments-error-content">
-            <h3>Error al cargar los pagos</h3>
+            <h3>{t.loadingPayments}</h3>
             <p>{error}</p>
             <button
               onClick={() => window.location.reload()}
               className="payments-retry-btn"
             >
-              Reintentar
+              {t.retry}
             </button>
           </div>
         </div>
@@ -260,7 +262,7 @@ function Payments() {
   return (
     <div className="payments-container">
       <div className="payments-header">
-        <h2>Gestión de Pagos</h2>
+        <h2>{t.paymentManagement}</h2>
         <p className="payments-user-info">Usuario ID: {userId}</p>
         
         {/* Controles */}
@@ -268,7 +270,7 @@ function Payments() {
           <div className="payments-search">
             <input
               type="text"
-              placeholder="Buscar por nombre del paciente u observación..."
+              placeholder={t.searchAppointments}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="payments-search-input"
@@ -277,7 +279,7 @@ function Payments() {
               <button
                 onClick={() => setSearchTerm('')}
                 className="payments-search-clear"
-                title="Limpiar búsqueda"
+                title={t.clearSearch}
               >
                 ✕
               </button>
@@ -288,7 +290,7 @@ function Payments() {
             onClick={handleNewPayment}
             className="payments-new-btn"
           >
-            + Nuevo Pago
+            + {t.newPayment}
           </button>
         </div>
       </div>
@@ -309,7 +311,7 @@ function Payments() {
               
               {payment.contribution_ob && (
                 <div className="payment-observation">
-                  <strong>Observación:</strong>
+                  <strong>{t.observation}:</strong>
                   <p>{payment.contribution_ob}</p>
                 </div>
               )}
@@ -320,19 +322,19 @@ function Payments() {
                   onClick={() => handleEditPayment(payment)}
                   title="Editar pago"
                 >
-                  ✏️ Editar
+                  ✏️ {t.edit}
                 </button>
                 <button
                   className="payment-delete-btn"
                   onClick={() => handleDeletePayment(payment)}
                   title="Eliminar pago"
                 >
-                  🗑️ Eliminar
+                  🗑️ {t.delete}
                 </button>
               </div>
               
               <div className="payment-meta">
-                <small>Registrado: {formatDate(payment.created_at)}</small>
+                <small>{t.registered}: {formatDate(payment.created_at)}</small>
               </div>
             </div>
           ))}
@@ -341,13 +343,13 @@ function Payments() {
         <div className="payments-empty">
           <div className="payments-empty-content">
             <img src="/logo.svg" alt="Psi" className="payments-empty-icon" />
-            <h3>No hay pagos registrados</h3>
-            <p>Los pagos que registres aparecerán aquí.</p>
+            <h3>{t.noPayments}</h3>
+            <p>{t.noPaymentsDescription}</p>
             <button
               onClick={handleNewPayment}
               className="payments-new-btn"
             >
-              Registrar Primer Pago
+              {t.registerFirstPayment}
             </button>
           </div>
         </div>

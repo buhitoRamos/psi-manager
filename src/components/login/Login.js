@@ -5,10 +5,12 @@ import { authCheck } from '../../lib/supabaseRest';
 import { supabase } from '../../lib/supabaseClient';
 import { getAuthStatusByUserId } from '../../lib/authStatusRest';
 import { AuthContext } from '../../App';
+import { useLanguage } from '../../contexts/LanguageContext';
 
 function Login() {
   const navigate = useNavigate();
   const { handleAuth } = useContext(AuthContext);
+  const { t } = useLanguage();
   const [isRegistering, setIsRegistering] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -173,11 +175,11 @@ function Login() {
       <form className="login-card" onSubmit={handleSubmit} aria-label="login-form">
         {renderTitle()}
         
-        <h2>{isRegistering ? 'Crear Cuenta' : 'Iniciar sesión'}</h2>
+        <h2>{isRegistering ? t.createAccount : t.login}</h2>
 
         <div className="login-form-content">
           <label>
-            Usuario
+            {t.username}
             <input
               type="text"
               value={email}
@@ -188,7 +190,7 @@ function Login() {
           </label>
 
           <label className="password-container">
-            Contraseña
+            {t.password}
             <div className="password-input-wrapper">
               <input
                 type={showPassword ? 'text' : 'password'}
@@ -211,7 +213,7 @@ function Login() {
           {isRegistering && (
             <>
               <label className="password-container">
-                Confirmar Contraseña
+                {t.confirmPassword}
                 <div className="password-input-wrapper">
                   <input
                     type={showPassword ? 'text' : 'password'}
@@ -230,7 +232,7 @@ function Login() {
                 </div>
               </label>
               <label>
-                Nombre
+                {t.patientName}
                 <input
                   type="text"
                   value={firstName}
@@ -239,7 +241,7 @@ function Login() {
                 />
               </label>
               <label>
-                Apellido
+                {t.lastName}
                 <input
                   type="text"
                   value={lastName}
@@ -257,7 +259,7 @@ function Login() {
                 />
               </label>
               <label>
-                Teléfono
+                {t.phone}
                 <input
                   type="text"
                   value={phone}
@@ -271,7 +273,7 @@ function Login() {
           {error && <div className="login-error">{error}</div>}
 
           <button type="submit" className="login-btn" disabled={loading}>
-            {loading ? 'Procesando...' : isRegistering ? 'Registrarse' : 'Entrar'}
+            {loading ? t.processing : isRegistering ? t.register : t.enter}
           </button>
 
           <div className="login-footer">
@@ -281,7 +283,7 @@ function Login() {
                 className="login-toggle-btn" 
                 onClick={() => { setIsRegistering(false); setError(null); }}
               >
-                ¿Ya tenés cuenta? <strong>Iniciar sesión</strong>
+                {t.alreadyAccount} <strong>{t.login}</strong>
               </button>
             ) : (
               <button 
@@ -289,7 +291,7 @@ function Login() {
                 className="login-toggle-btn" 
                 onClick={() => { setIsRegistering(true); setError(null); }}
               >
-                ¿No tenés cuenta? <strong>Crear cuenta gratis</strong>
+                {t.noAccount} <strong>{t.createFreeAccount}</strong>
               </button>
             )}
             <button
@@ -297,7 +299,7 @@ function Login() {
               className="login-support-link"
               onClick={() => window.dispatchEvent(new Event('psi-support-chat:open'))}
             >
-              🤖 Hablar con Buhobot
+              🤖 {t.talkToBuhobot}
             </button>
           </div>
         </div>

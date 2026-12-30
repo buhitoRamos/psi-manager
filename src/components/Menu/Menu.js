@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import ConfirmModal from '../ConfirmModal/ConfirmModal';
+import { useLanguage } from '../../contexts/LanguageContext';
 import './Menu.css';
 
 const DONATION_URL = 'https://ko-fi.com/E8X32DB611';
@@ -7,6 +8,7 @@ const DONATION_URL = 'https://ko-fi.com/E8X32DB611';
 function Menu({ onLogout, onNavigateToTurnos, onNavigateToPatients, onNavigateToPayments, onOpenGoogleCalendarSettings, onNavigateToReports, onNavigateToEarnings, onChangePassword }) {
   const [isOpen, setIsOpen] = useState(false);
   const [isDonationModalOpen, setIsDonationModalOpen] = useState(false);
+  const { language, setLanguage, t } = useLanguage();
   
   console.log('Menu component rendered'); // Debug log
 
@@ -98,23 +100,23 @@ function Menu({ onLogout, onNavigateToTurnos, onNavigateToPatients, onNavigateTo
         <nav className="menu-nav">
           <button className="menu-item" onClick={handlePatients}>
             <span className="menu-icon">👥</span>
-            Pacientes
+            {t.patients}
           </button>
           <button className="menu-item" onClick={handleTurnos}>
             <span className="menu-icon">📅</span>
-            Turnos
+            {t.appointments}
           </button>
           <button className="menu-item" onClick={handlePayments}>
             <span className="menu-icon">💰</span>
-            Pagos
+            {t.payments}
           </button>
           <button className="menu-item" onClick={handleReports}>
             <span className="menu-icon">📈</span>
-            Informes
+            {t.reports}
           </button>
           <button className="menu-item" onClick={handleEarnings}>
             <span className="menu-icon">💹</span>
-            Ganancias
+            {t.earnings}
           </button>
           <button className="menu-item" onClick={() => { setIsOpen(false); if (onOpenGoogleCalendarSettings) onOpenGoogleCalendarSettings(); }}>
             <span className="menu-icon">🗓️</span>
@@ -122,15 +124,44 @@ function Menu({ onLogout, onNavigateToTurnos, onNavigateToPatients, onNavigateTo
           </button>
           <button className="menu-item" onClick={() => { setIsOpen(false); if (onChangePassword) onChangePassword(); }}>
             <span className="menu-icon">🔑</span>
-            Cambiar Clave
+            {t.changePassword}
           </button>
           <button className="menu-item" onClick={handleDonation}>
             <span className="menu-icon">💛</span>
-            Apoyar la app
+            {t.supportApp}
           </button>
+          <div className="language-selector" role="group" aria-label={t.language}>
+            <span className="language-label">{t.language}</span>
+            <div className="language-options">
+              <button
+                type="button"
+                className={`language-option ${language === 'es' ? 'active' : ''}`}
+                onClick={() => setLanguage('es')}
+                aria-pressed={language === 'es'}
+              >
+                Español
+              </button>
+              <button
+                type="button"
+                className={`language-option ${language === 'en' ? 'active' : ''}`}
+                onClick={() => setLanguage('en')}
+                aria-pressed={language === 'en'}
+              >
+                English
+              </button>
+              <button
+                type="button"
+                className={`language-option ${language === 'fr' ? 'active' : ''}`}
+                onClick={() => setLanguage('fr')}
+                aria-pressed={language === 'fr'}
+              >
+                Français
+              </button>
+            </div>
+          </div>
           <button className="menu-item logout" onClick={handleLogout}>
             <span className="menu-icon">🚪</span>
-            Cerrar Sesión
+            {t.logout}
           </button>
         </nav>
       </div>

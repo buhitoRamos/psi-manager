@@ -31,6 +31,7 @@ jest.mock('react-hot-toast', () => ({
 
 import AppointmentForm from '../components/AppointmentForm/AppointmentForm';
 import { AuthContext } from '../App';
+import { LanguageProvider } from '../contexts/LanguageContext';
 
 const authValue = { isAuthenticated: true, token: 'user-1-123', handleAuth: jest.fn() };
 
@@ -42,9 +43,11 @@ const renderAppointmentForm = (props = {}) => {
     patient: { id: 1, name: 'Juan', last_name: 'Perez' },
   };
   return render(
-    <AuthContext.Provider value={authValue}>
-      <AppointmentForm {...defaultProps} {...props} />
-    </AuthContext.Provider>
+    <LanguageProvider>
+      <AuthContext.Provider value={authValue}>
+        <AppointmentForm {...defaultProps} {...props} />
+      </AuthContext.Provider>
+    </LanguageProvider>
   );
 };
 
@@ -52,6 +55,7 @@ describe('AppointmentForm component', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     localStorage.setItem('token', 'user-1-123');
+    localStorage.setItem('psi_language', 'es');
   });
 
   afterEach(() => {
@@ -165,6 +169,22 @@ describe('AppointmentForm component', () => {
     const freqSelect = screen.getByLabelText(/Frecuencia/i);
     expect(freqSelect).toBeTruthy();
     expect(freqSelect.options.length).toBeGreaterThanOrEqual(2);
+  });
+
+  test('translates frequency labels while retaining stored frequency values', async () => {
+    localStorage.setItem('psi_language', 'en');
+    await act(async () => {
+      renderAppointmentForm();
+    });
+
+    const frequencySelect = screen.getByLabelText(/Frequency/i);
+    expect(frequencySelect).toHaveDisplayValue('Once');
+    expect(Array.from(frequencySelect.options).map(option => [option.text, option.value])).toEqual([
+      ['Once', 'unica'],
+      ['Weekly', 'semanal'],
+      ['Biweekly', 'quincenal'],
+      ['Monthly', 'mensual'],
+    ]);
   });
 
   test('shows Programar Turno label when authorized', async () => {

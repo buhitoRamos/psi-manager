@@ -65,6 +65,7 @@ jest.mock('react-hot-toast', () => ({
 import Patients from '../components/patients-board/patients';
 import { AuthContext } from '../App';
 import { AppointmentsUpdateProvider } from '../contexts/AppointmentsUpdateContext';
+import { LanguageProvider } from '../contexts/LanguageContext';
 import supabaseRest from '../lib/supabaseRest';
 
 const mockPatients = [
@@ -76,13 +77,15 @@ const authValue = { isAuthenticated: true, token: 'user-1-123', handleAuth: jest
 
 const renderPatients = (authOverride = authValue) => {
   return render(
-    <AuthContext.Provider value={authOverride}>
-      <AppointmentsUpdateProvider>
-        <MemoryRouter>
-          <Patients />
-        </MemoryRouter>
-      </AppointmentsUpdateProvider>
-    </AuthContext.Provider>
+    <LanguageProvider>
+      <AuthContext.Provider value={authOverride}>
+        <AppointmentsUpdateProvider>
+          <MemoryRouter>
+            <Patients />
+          </MemoryRouter>
+        </AppointmentsUpdateProvider>
+      </AuthContext.Provider>
+    </LanguageProvider>
   );
 };
 
@@ -90,6 +93,7 @@ describe('Patients component', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     localStorage.setItem('token', 'user-1-123');
+    localStorage.setItem('psi_language', 'es');
     supabaseRest.getPatientsWithNextAppointment.mockResolvedValue(mockPatients);
   });
 
@@ -213,6 +217,15 @@ describe('Patients component', () => {
     renderPatients();
     await waitFor(() => {
       expect(screen.getByText('Sin turnos programados')).toBeInTheDocument();
+    });
+  });
+
+  test('translates missing scheduled appointments', async () => {
+    localStorage.setItem('psi_language', 'en');
+    renderPatients();
+
+    await waitFor(() => {
+      expect(screen.getByText('No appointments scheduled')).toBeInTheDocument();
     });
   });
 

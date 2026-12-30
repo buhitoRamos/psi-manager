@@ -2,18 +2,22 @@ import React, { useEffect, useState, useContext } from 'react';
 import supabaseRest from '../../lib/supabaseRest';
 import './Earnings.css';
 import { AuthContext } from '../../App';
+import { useLanguage } from '../../contexts/LanguageContext';
 
 function formatMonthKey(dateStr) {
+  if (typeof dateStr === 'string' && /^\d{4}-\d{2}/.test(dateStr)) {
+    return dateStr.slice(0, 7);
+  }
   const d = new Date(dateStr);
-  const month = d.toLocaleString('default', { month: 'short' });
-  const year = d.getFullYear();
-  return `${month} ${year}`;
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
 }
 
 function Earnings() {
   const [loading, setLoading] = useState(true);
   const [summary, setSummary] = useState([]);
   const { token, isAuthenticated } = useContext(AuthContext);
+  const { t, language } = useLanguage();
+  const locale = language === 'fr' ? 'fr-FR' : language === 'en' ? 'en-US' : 'es-AR';
 
   // extract userId from token (same simple parser used elsewhere)
   function extractUserIdFromToken(token) {
@@ -77,10 +81,7 @@ function Earnings() {
           month: k,
           earnings: payByMonth[k] || 0,
           due: Math.max(0, (appByMonth[k] || 0) - (payByMonth[k] || 0))
-        })).sort((a,b) => {
-          // sort by month descending (attempt parse)
-          return new Date(b.month) - new Date(a.month);
-        });
+        })).sort((a, b) => b.month.localeCompare(a.month));
 
         setSummary(result);
       } catch (err) {
@@ -101,14 +102,10 @@ function Earnings() {
   // Derived filtered summary and totals
   const filtered = summary.filter(s => {
     if (filterYear) {
-      return s.month.includes(filterYear);
+      return s.month.startsWith(filterYear);
     }
     if (fromMonth && toMonth) {
-      // month keys like 'Nov 2025' -> compare by yyyy-mm
-      const mk = new Date(s.month);
-      const fm = new Date(fromMonth + '-01');
-      const tm = new Date(toMonth + '-01');
-      return mk >= fm && mk <= tm;
+      return s.month >= fromMonth && s.month <= toMonth;
     }
     return true;
   });
@@ -116,40 +113,43 @@ function Earnings() {
   const totalEarnings = filtered.reduce((sum, x) => sum + (x.earnings || 0), 0);
   const totalDebt = filtered.reduce((sum, x) => sum + (x.due || 0), 0);
 
-  if (loading) return <div className="earnings-container">Cargando ganancias...</div>;
+  if (loading) return <div className="earnings-container">{t.loading} {t.earnings.toLowerCase()}...</div>;
 
   return (
     <div className="earnings-container">
-      <h2>Ganancias por Mes</h2>
+      <h2>{t.earningsByMonth}</h2>
       <div className="earnings-controls">
         <select value={filterYear} onChange={e => setFilterYear(e.target.value)}>
-          <option value="">Todos los años</option>
+          <option value="">{t.allYears}</option>
           {/* build year options from summary */}
-          {[...new Set(summary.map(s => s.month.split(' ').pop()))].map(y => (
+          {[...new Set(summary.map(s => s.month.slice(0, 4)))].map(y => (
             <option key={y} value={y}>{y}</option>
           ))}
         </select>
-        <label>Desde:</label>
+        <label>{t.from}:</label>
         <input type="month" value={fromMonth} onChange={e => setFromMonth(e.target.value)} />
-        <label>Hasta:</label>
+        <label>{t.to}:</label>
         <input type="month" value={toMonth} onChange={e => setToMonth(e.target.value)} />
       </div>
 
       <div className="earnings-totals">
-        <div className="earnings-total-value">Total: ${totalEarnings.toFixed(2)}</div>
-        <div className="earnings-total-debt">Total deuda: ${totalDebt.toFixed(2)}</div>
+        <div className="earnings-total-value">{t.total}: ${totalEarnings.toFixed(2)}</div>
+        <div className="earnings-total-debt">{t.totalDebt}: ${totalDebt.toFixed(2)}</div>
       </div>
 
       {summary.length === 0 ? (
-        <div className="earnings-empty">No hay datos de sesiones o pagos.</div>
+        <div className="earnings-empty">{t.noData}</div>
       ) : (
         <div className="earnings-list">
           {filtered.map((s) => (
             <div key={s.month} className="earnings-card">
               <div className="earnings-header">
-                <div className="earnings-month">{s.month}</div>
+                <div className="earnings-month">
+                  {new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' })
+                    .format(new Date(`${s.month}-01T12:00:00`))}
+                </div>
                 <div className="earnings-value">${(s.earnings || 0).toFixed(2)}</div>
-                {s.due > 0 && <div className="earnings-debt">Deuda: ${s.due.toFixed(2)}</div>}
+                {s.due > 0 && <div className="earnings-debt">{t.debt}: ${s.due.toFixed(2)}</div>}
               </div>
             </div>
           ))}
